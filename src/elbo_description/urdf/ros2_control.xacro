@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="initial_positions"
+    value="${xacro.load_yaml('$(find elbo_description)/config/initial_positions.yaml')['initial_positions']}"/>
+
+  <xacro:macro name="elbo_controlled_joint" params="prefix name id command_hardware">
+    <joint name="${prefix}${name}">
+      <param name="id">${id}</param>
+      <xacro:if value="${command_hardware}"><command_interface name="position"/></xacro:if>
+      <state_interface name="position"><param name="initial_value">${initial_positions[name]}</param></state_interface>
+      <state_interface name="velocity"/>
+      <state_interface name="current"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- joint_N uses servo ID N and the gripper uses ID 7. -->
+  <xacro:macro name="elbo_ros2_control" params="prefix:='' plugin:='mock_components/GenericSystem' usb_port:='/dev/null' joint_config_file:='/dev/null' command_hardware:='true'">
+    <ros2_control name="${prefix}elbo" type="system">
+      <hardware>
+        <plugin>${plugin}</plugin>
+        <param name="usb_port">${usb_port}</param>
+        <param name="joint_config_file">${joint_config_file}</param>
+      </hardware>
+      <xacro:elbo_controlled_joint prefix="${prefix}" name="joint_1" id="1" command_hardware="${command_hardware}"/>
+      <xacro:elbo_controlled_joint prefix="${prefix}" name="joint_2" id="2" command_hardware="${command_hardware}"/>
+      <xacro:elbo_controlled_joint prefix="${prefix}" name="joint_3" id="3" command_hardware="${command_hardware}"/>
+      <xacro:elbo_controlled_joint prefix="${prefix}" name="joint_4" id="4" command_hardware="${command_hardware}"/>
+      <xacro:elbo_controlled_joint prefix="${prefix}" name="joint_5" id="5" command_hardware="${command_hardware}"/>
+      <xacro:elbo_controlled_joint prefix="${prefix}" name="joint_6" id="6" command_hardware="${command_hardware}"/>
+      <xacro:elbo_controlled_joint prefix="${prefix}" name="gripper" id="7" command_hardware="${command_hardware}"/>
+    </ros2_control>
+  </xacro:macro>
+</robot>

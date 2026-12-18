@@ -1,0 +1,10 @@
+# Mock-hardware start pose (the SRDF "ready" state). Real hardware ignores these
+# values and reports the measured joint positions.
+initial_positions:
+  joint_1: 0.0
+  joint_2: -0.25
+  joint_3: 0.15
+  joint_4: 0.0
+  joint_5: 1.05
+  joint_6: 0.0
+  gripper: 0.0

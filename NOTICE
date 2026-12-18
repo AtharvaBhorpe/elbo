@@ -1,0 +1,8 @@
+Elbo
+Copyright 2026 Atharva Bhorpe
+
+Elbo is derived from the ElRobot robot arm by NormaCore
+(https://github.com/norma-core/norma-core, hardware/elrobot, revision
+8216c1bd87f36b1f64456cf78d21e7f4c2321cdc), licensed under the Apache
+License, Version 2.0. The changes are listed in
+src/elbo_description/ATTRIBUTION.md.

@@ -1,0 +1,90 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Hard-jaw gripper with its camera. A replacement gripper must supply the link
+       gripper_carriage (the child of joint_6), the joint "gripper", and the frames
+       gripper_frame_link, tool0, camera_link and camera_optical_frame. -->
+  <xacro:macro name="elbo_gripper" params="prefix:='' limits">
+    <link name="${prefix}gripper_carriage">
+      <inertial>
+        <origin xyz="0.0000945332 0.0000982459 -0.0275778024" rpy="0 0 0"/>
+        <mass value="0.133394"/>
+        <inertia ixx="0.000105361" ixy="-6.40282e-07" ixz="-6.54507e-07" iyy="5.65737e-05" iyz="-1.1933e-05" izz="0.000100835"/>
+      </inertial>
+      <xacro:elbo_mesh_pair filename="gripper_carriage.stl" xyz="-0.0345157749 -0.1281533013 0.0951498476" rpy="0 -1.570796193 -1.5707963268" material="elbo_light"/>
+    </link>
+
+    <link name="${prefix}gripper_pinion">
+      <inertial>
+        <origin xyz="0 0 0.003328611" rpy="0 0 0"/>
+        <mass value="0.00794172"/>
+        <inertia ixx="2.97385e-07" ixy="0" ixz="0" iyy="2.97385e-07" iyz="0" izz="4.55366e-07"/>
+      </inertial>
+      <xacro:elbo_mesh_pair filename="gripper_pinion.stl" xyz="-0.0345157748 0.1281533013 -0.1397998476" rpy="3.1415926536 1.570796193 1.5707963268" material="elbo_sand"/>
+    </link>
+    <!-- 0 rad is open; positive angles close the jaws. -->
+    <joint name="${prefix}gripper" type="revolute">
+      <origin xyz="0 0 -0.04465" rpy="3.1415926536 0 0"/>
+      <parent link="${prefix}gripper_carriage"/><child link="${prefix}gripper_pinion"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${limits['gripper']['lower']}" upper="${limits['gripper']['upper']}" effort="2.94" velocity="4.71"/>
+    </joint>
+
+    <link name="${prefix}jaw_a">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="0.0143414"/>
+        <inertia ixx="4.75562e-06" ixy="3.90167e-07" ixz="-1.31971e-07" iyy="3.67353e-06" iyz="3.98415e-07" izz="6.40985e-06"/>
+      </inertial>
+      <xacro:elbo_mesh_pair filename="jaw_a.stl" xyz="0.1594011443 -0.1259251386 0.0619844885" rpy="-1.5707963268 0 0" material="elbo_sand"/>
+    </link>
+    <joint name="${prefix}jaw_a_slide" type="prismatic">
+      <origin xyz="0.0274687136 -0.0022281414 -0.0642512799" rpy="1.5707963268 -1.570796193 -1.5707963268"/>
+      <parent link="${prefix}gripper_carriage"/><child link="${prefix}jaw_a"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="0" upper="0.0255" effort="250" velocity="0.054"/>
+      <mimic joint="${prefix}gripper" multiplier="0.0115" offset="0"/>
+    </joint>
+
+    <link name="${prefix}jaw_b">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="0.0143414"/>
+        <inertia ixx="4.75562e-06" ixy="-3.90167e-07" ixz="1.31971e-07" iyy="3.67353e-06" iyz="3.98415e-07" izz="6.40985e-06"/>
+      </inertial>
+      <xacro:elbo_mesh_pair filename="jaw_b.stl" xyz="0.1594011449 -0.1303814213 0.0070470612" rpy="-1.5707963268 0 0" material="elbo_sand"/>
+    </link>
+    <joint name="${prefix}jaw_b_slide" type="prismatic">
+      <origin xyz="-0.0274687137 0.0022281413 -0.0642512799" rpy="1.5707963268 -1.570796193 -1.5707963268"/>
+      <parent link="${prefix}gripper_carriage"/><child link="${prefix}jaw_b"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="-0.0255" upper="0" effort="250" velocity="0.054"/>
+      <mimic joint="${prefix}gripper" multiplier="-0.0115" offset="0"/>
+    </joint>
+
+    <!-- Between the jaw tips: +Z approaches, +Y points to the camera side. -->
+    <link name="${prefix}gripper_frame_link"/>
+    <joint name="${prefix}gripper_frame_joint" type="fixed">
+      <origin xyz="0 0 -0.100053" rpy="3.1415926536 0 3.1415926536"/>
+      <parent link="${prefix}gripper_carriage"/><child link="${prefix}gripper_frame_link"/>
+    </joint>
+    <link name="${prefix}tool0"/>
+    <joint name="${prefix}tool0_joint" type="fixed">
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <parent link="${prefix}gripper_frame_link"/><child link="${prefix}tool0"/>
+    </joint>
+
+    <!-- camera_link: +X along the lens, tilted 25 deg toward the jaws. The camera body is
+         part of the gripper_carriage mesh. Nominal pose: calibrate before using vision. -->
+    <link name="${prefix}camera_link"/>
+    <joint name="${prefix}camera_joint" type="fixed">
+      <origin xyz="0 0.0662837565 -0.012539135" rpy="3.1415926536 1.1344641476 -1.5707963268"/>
+      <parent link="${prefix}gripper_carriage"/><child link="${prefix}camera_link"/>
+    </joint>
+    <!-- Optical frame: +Z forward, +X right, +Y down. -->
+    <link name="${prefix}camera_optical_frame"/>
+    <joint name="${prefix}camera_optical_joint" type="fixed">
+      <origin xyz="0.0125 0 0" rpy="-1.5707963268 0 -1.5707963268"/>
+      <parent link="${prefix}camera_link"/><child link="${prefix}camera_optical_frame"/>
+    </joint>
+  </xacro:macro>
+</robot>

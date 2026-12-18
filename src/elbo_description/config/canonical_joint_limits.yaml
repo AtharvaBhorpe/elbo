@@ -1,0 +1,9 @@
+# Never widen joint_2 "lower" or joint_3 "upper": the parts collide just beyond them.
+joint_limits:
+  joint_1: {lower: -1.5509, upper: 1.5509}
+  joint_2: {lower: -1.5707, upper: 1.6122}
+  joint_3: {lower: -1.7533, upper: 1.6057}
+  joint_4: {lower: -2.62, upper: 3.252}
+  joint_5: {lower: -1.3775, upper: 1.7641}
+  joint_6: {lower: -3.2014, upper: 2.7336}
+  gripper: {lower: 0.0, upper: 2.2028}

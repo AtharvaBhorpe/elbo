@@ -1,0 +1,54 @@
+<?xml version="1.0"?>
+<robot name="elbo">
+  <group name="arm">
+    <chain base_link="base_link" tip_link="gripper_frame_link"/>
+  </group>
+  <group name="gripper">
+    <joint name="gripper"/>
+  </group>
+
+  <!-- Zero pose: upper arm vertical, forearm and gripper horizontal, pointing forward. -->
+  <group_state name="home" group="arm">
+    <joint name="joint_1" value="0"/>
+    <joint name="joint_2" value="0"/>
+    <joint name="joint_3" value="0"/>
+    <joint name="joint_4" value="0"/>
+    <joint name="joint_5" value="0"/>
+    <joint name="joint_6" value="0"/>
+  </group_state>
+  <!-- Well-conditioned start pose for Servo: "home" is a wrist singularity
+       because joint_4 and joint_6 are collinear when joint_5 is 0. -->
+  <group_state name="ready" group="arm">
+    <joint name="joint_1" value="0"/>
+    <joint name="joint_2" value="-0.25"/>
+    <joint name="joint_3" value="0.15"/>
+    <joint name="joint_4" value="0"/>
+    <joint name="joint_5" value="1.05"/>
+    <joint name="joint_6" value="0"/>
+  </group_state>
+  <group_state name="open" group="gripper">
+    <joint name="gripper" value="0"/>
+  </group_state>
+  <group_state name="close" group="gripper">
+    <joint name="gripper" value="2.2028"/>
+  </group_state>
+
+  <end_effector name="elbo_gripper" parent_link="gripper_frame_link" group="gripper" parent_group="arm"/>
+  <passive_joint name="jaw_a_slide"/>
+  <passive_joint name="jaw_b_slide"/>
+
+  <!-- Adjacent: parent and child links; their joint limits prevent a collision.
+       Default: parts that touch by design (the rack-and-pinion jaws). -->
+  <disable_collisions link1="base" link2="turret" reason="Adjacent"/>
+  <disable_collisions link1="turret" link2="upper_arm" reason="Adjacent"/>
+  <disable_collisions link1="upper_arm" link2="forearm" reason="Adjacent"/>
+  <disable_collisions link1="forearm" link2="roll_link" reason="Adjacent"/>
+  <disable_collisions link1="roll_link" link2="wrist" reason="Adjacent"/>
+  <disable_collisions link1="wrist" link2="gripper_carriage" reason="Adjacent"/>
+  <disable_collisions link1="gripper_carriage" link2="gripper_pinion" reason="Adjacent"/>
+  <disable_collisions link1="gripper_carriage" link2="jaw_a" reason="Adjacent"/>
+  <disable_collisions link1="gripper_carriage" link2="jaw_b" reason="Adjacent"/>
+  <disable_collisions link1="gripper_pinion" link2="jaw_a" reason="Default"/>
+  <disable_collisions link1="gripper_pinion" link2="jaw_b" reason="Default"/>
+  <disable_collisions link1="jaw_a" link2="jaw_b" reason="Default"/>
+</robot>

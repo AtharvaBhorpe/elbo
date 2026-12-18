@@ -1,0 +1,45 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="elbo">
+  <xacro:arg name="prefix" default=""/>
+  <xacro:arg name="use_ros2_control" default="false"/>
+  <xacro:arg name="ros2_control_plugin" default="mock_components/GenericSystem"/>
+  <xacro:arg name="usb_port" default="/dev/null"/>
+  <xacro:arg name="joint_config_file" default="/dev/null"/>
+  <xacro:arg name="joint_limits_file" default="$(find elbo_description)/config/canonical_joint_limits.yaml"/>
+  <xacro:arg name="command_hardware" default="true"/>
+
+  <xacro:include filename="$(find elbo_description)/urdf/elbo_arm_macro.xacro"/>
+  <xacro:include filename="$(find elbo_description)/urdf/elbo_gripper_macro.xacro"/>
+  <xacro:include filename="$(find elbo_description)/urdf/ros2_control.xacro"/>
+  <xacro:property name="joint_limits" value="${xacro.load_yaml('$(arg joint_limits_file)')['joint_limits']}"/>
+
+  <material name="elbo_light"><color rgba="0.891 0.906 0.916 1"/></material>
+  <material name="elbo_dark"><color rgba="0.449 0.473 0.496 1"/></material>
+  <material name="elbo_blue"><color rgba="0.601 0.767 0.838 1"/></material>
+  <material name="elbo_sand"><color rgba="0.955 0.774 0.506 1"/></material>
+
+  <!-- Meshes are in metres, so they need no scale. -->
+  <xacro:macro name="elbo_mesh_pair" params="filename xyz rpy material">
+    <visual>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <geometry><mesh filename="package://elbo_description/meshes/${filename}"/></geometry>
+      <material name="${material}"/>
+    </visual>
+    <collision>
+      <origin xyz="${xyz}" rpy="${rpy}"/>
+      <geometry><mesh filename="package://elbo_description/meshes/${filename}"/></geometry>
+    </collision>
+  </xacro:macro>
+
+  <xacro:elbo_arm prefix="$(arg prefix)" limits="${joint_limits}"/>
+  <xacro:elbo_gripper prefix="$(arg prefix)" limits="${joint_limits}"/>
+
+  <xacro:if value="$(arg use_ros2_control)">
+    <xacro:elbo_ros2_control
+      prefix="$(arg prefix)"
+      plugin="$(arg ros2_control_plugin)"
+      usb_port="$(arg usb_port)"
+      joint_config_file="$(arg joint_config_file)"
+      command_hardware="$(arg command_hardware)"/>
+  </xacro:if>
+</robot>

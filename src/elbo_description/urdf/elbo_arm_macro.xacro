@@ -1,0 +1,103 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- Link frames, inertias and meshes come from cad/Elbo.sc. Meshes are in metres. -->
+  <xacro:macro name="elbo_arm" params="prefix:='' limits">
+    <!-- REP 103: +X points forward at the zero pose, +Z up, origin on the table under joint_1. -->
+    <link name="${prefix}base_link"/>
+    <joint name="${prefix}base_fixed" type="fixed">
+      <origin xyz="0.0367227436 0.0345157785 0" rpy="0 0 3.1415926536"/>
+      <parent link="${prefix}base_link"/><child link="${prefix}base"/>
+    </joint>
+
+    <link name="${prefix}base">
+      <inertial>
+        <origin xyz="0.0642603248 0.0351112821 0.0268064741" rpy="0 0 0"/>
+        <mass value="0.155529"/>
+        <inertia ixx="9.38171e-05" ixy="-3.52146e-06" ixz="-1.48942e-05" iyy="0.000102309" iyz="-1.50733e-06" izz="0.000110093"/>
+      </inertial>
+      <xacro:elbo_mesh_pair filename="base.stl" xyz="0 0 0" rpy="0 0 0" material="elbo_light"/>
+    </link>
+    <joint name="${prefix}joint_1" type="revolute">
+      <origin xyz="0.0367227436 0.0345157785 0.0149775034" rpy="0 0 1.5707963268"/>
+      <parent link="${prefix}base"/><child link="${prefix}turret"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${limits['joint_1']['lower']}" upper="${limits['joint_1']['upper']}" effort="2.94" velocity="4.71"/>
+    </joint>
+
+    <link name="${prefix}turret">
+      <inertial>
+        <origin xyz="0.0002267307 0.0050947449 0.0464401753" rpy="0 0 0"/>
+        <mass value="0.111469"/>
+        <inertia ixx="8.20121e-05" ixy="1.22791e-07" ixz="-1.98213e-07" iyy="8.0163e-05" iyz="1.25412e-05" izz="2.40497e-05"/>
+      </inertial>
+      <xacro:elbo_mesh_pair filename="turret.stl" xyz="-0.0345157785 0.0367227436 -0.0149775034" rpy="0 0 -1.5707963268" material="elbo_light"/>
+    </link>
+    <joint name="${prefix}joint_2" type="revolute">
+      <origin xyz="0.0165474929 0.0005117049 0.0772074966" rpy="0 -1.5707963268 0"/>
+      <parent link="${prefix}turret"/><child link="${prefix}upper_arm"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${limits['joint_2']['lower']}" upper="${limits['joint_2']['upper']}" effort="2.94" velocity="4.71"/>
+    </joint>
+
+    <link name="${prefix}upper_arm">
+      <inertial>
+        <origin xyz="0.0890325598 0.0073728432 0.016159205" rpy="0 0 0"/>
+        <mass value="0.199699"/>
+        <inertia ixx="8.73868e-05" ixy="-5.51278e-05" ixz="6.60123e-07" iyy="0.000385157" iyz="-2.81383e-07" izz="0.000382636"/>
+      </inertial>
+      <xacro:elbo_mesh_pair filename="upper_arm.stl" xyz="-0.0362110387 -0.092185 0.0510632715" rpy="-1.5707963268 0 0" material="elbo_dark"/>
+    </link>
+    <joint name="${prefix}joint_3" type="revolute">
+      <origin xyz="0.1263482932 0.0373517021 -0.0001" rpy="0 0 -1.5707963268"/>
+      <parent link="${prefix}upper_arm"/><child link="${prefix}forearm"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${limits['joint_3']['lower']}" upper="${limits['joint_3']['upper']}" effort="2.94" velocity="4.71"/>
+    </joint>
+
+    <link name="${prefix}forearm">
+      <inertial>
+        <origin xyz="-0.0529686498 0.0062618449 0.0164930558" rpy="0 0 0"/>
+        <mass value="0.120407"/>
+        <inertia ixx="4.37602e-05" ixy="1.08367e-05" ixz="8.7864e-07" iyy="9.72555e-05" iyz="-1.38458e-07" izz="9.54424e-05"/>
+      </inertial>
+      <xacro:elbo_mesh_pair filename="forearm.stl" xyz="-0.0892093368 -0.1281632932 0.0511632715" rpy="-1.5707963268 0 0" material="elbo_blue"/>
+    </link>
+    <joint name="${prefix}joint_4" type="revolute">
+      <origin xyz="-0.0830474985 0 0.0166474966" rpy="0 1.5707963268 0"/>
+      <parent link="${prefix}forearm"/><child link="${prefix}roll_link"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${limits['joint_4']['lower']}" upper="${limits['joint_4']['upper']}" effort="2.94" velocity="4.71"/>
+    </joint>
+
+    <link name="${prefix}roll_link">
+      <inertial>
+        <origin xyz="-0.0000671728 0.0000898617 -0.0265371676" rpy="0 0 0"/>
+        <mass value="0.078786"/>
+        <inertia ixx="2.22986e-05" ixy="1.99172e-08" ixz="1.72288e-07" iyy="2.57649e-05" iyz="-9.61655e-08" izz="1.33683e-05"/>
+      </inertial>
+      <xacro:elbo_mesh_pair filename="roll_link.stl" xyz="-0.0345157749 -0.1281632924 -0.0061618382" rpy="0 -1.5707963268 -1.5707963268" material="elbo_light"/>
+    </link>
+    <joint name="${prefix}joint_5" type="revolute">
+      <origin xyz="0.0166474966 -0.0000099954 -0.0450142044" rpy="0 -1.5707963268 0"/>
+      <parent link="${prefix}roll_link"/><child link="${prefix}wrist"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${limits['joint_5']['lower']}" upper="${limits['joint_5']['upper']}" effort="2.94" velocity="4.71"/>
+    </joint>
+
+    <link name="${prefix}wrist">
+      <inertial>
+        <origin xyz="-0.0339070831 0.0072009751 0.0164652279" rpy="0 0 0"/>
+        <mass value="0.106296"/>
+        <inertia ixx="3.7696e-05" ixy="5.1297e-06" ixz="6.96253e-07" iyy="4.49425e-05" iyz="-7.20118e-08" izz="4.62683e-05"/>
+      </inertial>
+      <xacro:elbo_mesh_pair filename="wrist.stl" xyz="0.0388523662 -0.128153297 0.0511632715" rpy="-1.5707963268 0 0" material="elbo_light"/>
+    </link>
+    <!-- joint_6 carries the gripper: its child link comes from the gripper file. -->
+    <joint name="${prefix}joint_6" type="revolute">
+      <origin xyz="-0.0562974985 -0.0000000084 0.0166474966" rpy="0 1.5707963268 0.0000001338"/>
+      <parent link="${prefix}wrist"/><child link="${prefix}gripper_carriage"/>
+      <axis xyz="0 0 1"/>
+      <limit lower="${limits['joint_6']['lower']}" upper="${limits['joint_6']['upper']}" effort="2.94" velocity="4.71"/>
+    </joint>
+  </xacro:macro>
+</robot>

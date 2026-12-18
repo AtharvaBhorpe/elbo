@@ -1,0 +1,9 @@
+<?xml version="1.0" ?>
+<library path="elbo_hardware">
+  <class
+    name="elbo_hardware/ElboHardwareInterface"
+    type="elbo_hardware::ElboHardwareInterface"
+    base_class_type="hardware_interface::SystemInterface">
+    <description>Elbo coordinate mapping over the Feetech STS transport.</description>
+  </class>
+</library>

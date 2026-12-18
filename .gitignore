@@ -1,0 +1,25 @@
+# Reproducible environments and ROS/colcon outputs
+.pixi/
+build/
+install/
+log/
+work/
+
+# Runtime and test artifacts
+.pytest_cache/
+.ros-*/
+**/.test-logs/
+**/__pycache__/
+*.py[cod]
+
+# Editor and OS files
+.vscode/
+.idea/
+.DS_Store
+
+# This machine's motor calibration (written by `pixi run calibrate`)
+config/hardware/*
+!config/hardware/README.md
+
+# Internal planning notes
+docs/superpowers/
