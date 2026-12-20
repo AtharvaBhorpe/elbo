@@ -91,8 +91,9 @@ pixi run calibrate --port /dev/ttyACM0 --robot-id elbo --calibration-dir config/
 ```
 
 1. Type `WRITE_EEPROM` to start.
-2. The script checks that exactly motor IDs 1–7 answer, and stops without writing anything if not.
-   Then it disables torque on all seven motors.
+2. The script checks that exactly motor IDs 1–7 answer and that no motor reports an alarm
+   (low voltage, overheating, overload), and stops without writing anything if not.
+   It saves the values the motors hold to `<id>.<time>.servo-before.json`, then disables torque on all seven motors.
 3. For each motor in turn, from `joint_1` to `gripper`, it prints the positive direction.
    - Move the joint slowly to its **positive** physical stop and press Enter.
    - Move it through its whole travel to the **negative** stop and press Enter.
@@ -110,7 +111,23 @@ Limits keep a 34-tick (about 3°) margin from each stop.
 They also never pass the model limits, even if a joint can be pushed further by hand.
 Beyond about -90° on `joint_2` and 94° on `joint_3`, the parts collide.
 
-If you cancel or an error occurs before the final write, the script restores the previous EEPROM values.
+If you cancel, press Ctrl-C, or an error occurs before the final write, the script writes the previous values back,
+reads them back, and says whether every joint holds them.
+
+### If a calibration run fails
+
+Before its first write, the script saves the values the motors hold to `<id>.<time>.servo-before.json`
+next to the record. It names that file at the end of every run.
+
+- `Previous calibration restored and verified` means every joint holds its values from before the run again.
+- `RESTORE FAILED: <joint> holds …, should hold …` means that joint did not take its old values back.
+- `RESTORE NOT VERIFIED: <joint> did not answer` means the script could not read that joint back.
+  A joint the run had written to may hold homing offset 0 and EEPROM limits 0..4095 (the values used while it is measured),
+  or its new values if the final write had started.
+
+After a failure, fix the cause (cable, power supply), then run `--check` (below) before anything else.
+Recalibrate the joints it reports with `--joint`, or run a full calibration if there is no record yet.
+The servo-before file holds the old homing offset and limits of every motor, if you need them.
 
 ### How the zero is chosen
 
@@ -145,9 +162,11 @@ pixi run calibrate --port /dev/ttyACM0 --robot-id elbo \
 pixi run calibrate --port /dev/ttyACM0 --robot-id elbo --calibration-dir config/hardware --check
 ```
 
-The script runs the same motor ID check, reads the calibration stored in each motor and its present position,
+The script runs the same motor ID check, reads the calibration stored in each motor, its status, voltage and present position,
 and compares the calibration with `<id>.json`.
-It prints one line per motor and exits with 0 if every motor matches, 1 otherwise.
+It prints one line per motor.
+It exits with 0 if every motor matches and reports no alarm, 1 on a mismatch or an alarm,
+and 3, with a one-line reason, if it could not check the arm (no record, port not found, another arm, no answer).
 It asks for no confirmation, writes nothing to the motors or the files, and leaves torque as it was.
 
 ### Calibration files
@@ -160,6 +179,7 @@ It asks for no confirmation, writes nothing to the motors or the files, and leav
 | `<id>.joint_limits.yaml` | Calibrated URDF joint limits |
 | `<id>.<time>.stops.json` | Raw unwrapped stop measurements |
 | `<id>.<time>.previous.json` | Previous calibration record, when present |
+| `<id>.<time>.servo-before.json` | The values the motors held before a calibration run, saved before its first write |
 
 The motion configuration uses norma-core's ElRobot PID preset: P 16, I 0, D 0.
 The gripper also gets a 250 protection current, as on the SO-ARM101.

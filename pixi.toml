@@ -58,7 +58,7 @@ filelock = ">=4.2.1,<5"  # LeRobot 0.7.1 needs it; filelock is a conda package h
 
 [pypi-dependencies]
 lerobot = { version = "==0.7.1", extras = ["feetech"] }
-# The serial layer of LeRobot 0.7: it encodes the servo registers, and the calibrator scans the bus with it. As tested.
+# The serial layer of LeRobot 0.7: it encodes the servo registers. The version the calibrator was tested with.
 rustypot = "==1.16.0"
 scipy = ">=1.11,<2"
 

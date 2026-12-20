@@ -9,6 +9,14 @@ description = "Elbo robot description: the arm model, its meshes and the calibra
 requires-python = ">=3.10"
 dependencies = ["pyyaml"]
 
+[project.optional-dependencies]
+# The calibrator talks to the servos through LeRobot's Feetech bus; the model alone needs none of it.
+calibrate = [
+    "lerobot[feetech]>=0.7.1",
+    "pyserial>=3.5,<4",  # the calibrator's broadcast ping
+    "rustypot>=1.16.0,<2",  # encodes the servo registers; 1.16.0 is the version the calibrator was tested with
+]
+
 [tool.hatch.build.targets.wheel]
 packages = ["elbo_description"]
 

@@ -16,7 +16,7 @@ install(FILES ATTRIBUTION.md README.md
 if(BUILD_TESTING)
   find_package(ament_cmake_pytest REQUIRED)
   ament_add_pytest_test(description_test test/test_description.py TIMEOUT 60)
-  ament_add_pytest_test(calibration_test test/test_calibration.py TIMEOUT 60)
+  ament_add_pytest_test(calibration_test test/test_calibration.py TIMEOUT 240)
   ament_add_pytest_test(real_launch_test test/test_real_launch.py TIMEOUT 60)
   ament_add_pytest_test(sim_urdf_test test/test_sim_urdf.py TIMEOUT 60)
 endif()

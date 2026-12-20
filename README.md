@@ -165,7 +165,7 @@ For each motor, you move the joint by hand to its positive stop and then to its 
 The script derives the zero, direction, and limits, and writes them to EEPROM and `config/hardware`.
 
 To compare the calibration stored in the motors with `config/hardware/elbo.json` without writing anything,
-add `--check` to the same command. It exits with 0 when every motor matches.
+add `--check` to the same command. It exits with 0 when every motor matches and no motor reports an alarm.
 
 Read the [description guide](src/elbo_description/README.md#calibrate-the-physical-arm)
 for the positive directions, the zero methods, and single-joint recalibration.

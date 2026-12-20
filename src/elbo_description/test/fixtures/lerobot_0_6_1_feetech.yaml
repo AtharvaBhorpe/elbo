@@ -1,106 +1,283 @@
-# What LeRobot 0.6.1's FeetechMotorsBus put on the wire for the calibrator's bus calls.
+# What LeRobot 0.6.1's FeetechMotorsBus sent to the servos, and returned, for the bus calls
+# the calibrator makes. This table is the output of a real run of LeRobot 0.6.1.
 #
-# Produced on 2026-12-20, before the move to LeRobot 0.7.1, with elbo's pixi environment
-# (lerobot 0.6.1 with the feetech extra, feetech-servo-sdk, pixi.lock of commit af5bc5f):
-# feetech_sim.record_bus_behaviour(FeetechMotorsBus, Motor, MotorNormMode, MotorCalibration)
-# ran against feetech_sim.FeetechChain, seven simulated STS3215 servos (ids 1 to 7) behind a
-# pseudo-terminal, and its result was dumped here with yaml.safe_dump. No real port was opened.
+# Produced on 2026-12-20 with lerobot 0.6.1 and feetech-servo-sdk 1.0.0 (pyserial 3.5),
+# installed with uv into a throwaway virtual environment outside the repository, deleted
+# afterwards (LeRobot 0.6.1 imports torch at start-up, so a CPU build of torch was installed
+# with it; the bus code does not use torch). Command, from the test folder:
+#     python feetech_sim.py > fixtures/lerobot_0_6_1_feetech.yaml
+# feetech_sim.record_bus_behaviour drove FeetechMotorsBus against feetech_sim.FeetechChain,
+# seven simulated STS3215 servos (ids 1 to 7) behind a pseudo-terminal. No real port was opened.
 #
-# Writes are [servo id, register, raw value of the register as stored, little-endian].
-# Register contents in read_calibration are raw [Homing_Offset, Min_Position_Limit,
-# Max_Position_Limit]. test_calibration.py replays the same calls on the installed
-# LeRobot and requires the same table. Every value here is invented.
+# Every calibration, register content and position in it is a synthetic test value, not a
+# value of any real arm. Packets are [instruction, servo id, raw parameter bytes...]: a WRITE
+# is [WRITE, id, address, data bytes...], so its width is visible. test_calibration.py runs the
+# same recorder on the installed LeRobot and requires, call by call, the same result, the same
+# write packets byte for byte and the same registers read (0.6.1 reads one register per packet
+# and pings in its handshake; 0.7.1 uses Sync Read). alarm_replies is the one known difference.
 lerobot_version: 0.6.1
-connect_writes: []
-disable_torque_writes:
-- [1, Torque_Enable, 0]
-- [1, Lock, 0]
-- [2, Torque_Enable, 0]
-- [2, Lock, 0]
-- [3, Torque_Enable, 0]
-- [3, Lock, 0]
-- [4, Torque_Enable, 0]
-- [4, Lock, 0]
-- [5, Torque_Enable, 0]
-- [5, Lock, 0]
-- [6, Torque_Enable, 0]
-- [6, Lock, 0]
-- [7, Torque_Enable, 0]
-- [7, Lock, 0]
-write_calibration:
-- motor: joint_1
-  calibration: {id: 1, drive_mode: 0, homing_offset: 0, range_min: 0, range_max: 4095}
-  writes:
-  - [1, Homing_Offset, 0]
-  - [1, Min_Position_Limit, 0]
-  - [1, Max_Position_Limit, 4095]
-- motor: joint_2
-  calibration: {id: 2, drive_mode: 0, homing_offset: 1000, range_min: 34, range_max: 4061}
-  writes:
-  - [2, Homing_Offset, 1000]
-  - [2, Min_Position_Limit, 34]
-  - [2, Max_Position_Limit, 4061]
-- motor: joint_3
-  calibration: {id: 3, drive_mode: 0, homing_offset: -1000, range_min: 100, range_max: 3900}
-  writes:
-  - [3, Homing_Offset, 3048]
-  - [3, Min_Position_Limit, 100]
-  - [3, Max_Position_Limit, 3900]
-- motor: joint_4
-  calibration: {id: 4, drive_mode: 0, homing_offset: 2047, range_min: 0, range_max: 4095}
-  writes:
-  - [4, Homing_Offset, 2047]
-  - [4, Min_Position_Limit, 0]
-  - [4, Max_Position_Limit, 4095]
-- motor: joint_5
-  calibration: {id: 5, drive_mode: 0, homing_offset: -2047, range_min: 1, range_max: 4094}
-  writes:
-  - [5, Homing_Offset, 4095]
-  - [5, Min_Position_Limit, 1]
-  - [5, Max_Position_Limit, 4094]
-- motor: joint_6
-  calibration: {id: 6, drive_mode: 0, homing_offset: 1, range_min: 2000, range_max: 2100}
-  writes:
-  - [6, Homing_Offset, 1]
-  - [6, Min_Position_Limit, 2000]
-  - [6, Max_Position_Limit, 2100]
-- motor: gripper
-  calibration: {id: 7, drive_mode: 0, homing_offset: -1, range_min: 1500, range_max: 3200}
-  writes:
-  - [7, Homing_Offset, 2049]
-  - [7, Min_Position_Limit, 1500]
-  - [7, Max_Position_Limit, 3200]
-write_calibration_all_motors_writes:
-- [1, Homing_Offset, 0]
-- [1, Min_Position_Limit, 0]
-- [1, Max_Position_Limit, 4095]
-- [2, Homing_Offset, 1000]
-- [2, Min_Position_Limit, 34]
-- [2, Max_Position_Limit, 4061]
-- [3, Homing_Offset, 3048]
-- [3, Min_Position_Limit, 100]
-- [3, Max_Position_Limit, 3900]
-- [4, Homing_Offset, 2047]
-- [4, Min_Position_Limit, 0]
-- [4, Max_Position_Limit, 4095]
-- [5, Homing_Offset, 4095]
-- [5, Min_Position_Limit, 1]
-- [5, Max_Position_Limit, 4094]
-- [6, Homing_Offset, 1]
-- [6, Min_Position_Limit, 2000]
-- [6, Max_Position_Limit, 2100]
-- [7, Homing_Offset, 2049]
-- [7, Min_Position_Limit, 1500]
-- [7, Max_Position_Limit, 3200]
-read_calibration:
-- registers:
-    joint_1: [0, 0, 4095]
-    joint_2: [1000, 34, 4061]
-    joint_3: [3048, 100, 3900]
-    joint_4: [2047, 0, 4095]
-    joint_5: [4095, 1, 4094]
-    joint_6: [1, 2000, 2100]
-    gripper: [2049, 1500, 3200]
+calls:
+- call: connect()
+  packets:
+  - [PING, 1]
+  - [READ, 1, 3, 2]
+  - [PING, 2]
+  - [READ, 2, 3, 2]
+  - [PING, 3]
+  - [READ, 3, 3, 2]
+  - [PING, 4]
+  - [READ, 4, 3, 2]
+  - [PING, 5]
+  - [READ, 5, 3, 2]
+  - [PING, 6]
+  - [READ, 6, 3, 2]
+  - [PING, 7]
+  - [READ, 7, 3, 2]
+  - [READ, 1, 0, 1]
+  - [READ, 1, 1, 1]
+  - [READ, 2, 0, 1]
+  - [READ, 2, 1, 1]
+  - [READ, 3, 0, 1]
+  - [READ, 3, 1, 1]
+  - [READ, 4, 0, 1]
+  - [READ, 4, 1, 1]
+  - [READ, 5, 0, 1]
+  - [READ, 5, 1, 1]
+  - [READ, 6, 0, 1]
+  - [READ, 6, 1, 1]
+  - [READ, 7, 0, 1]
+  - [READ, 7, 1, 1]
+  result: null
+- call: sync_read('Status', normalize=False, num_retry=3)
+  packets:
+  - [SYNC_READ, 254, 65, 1, 1, 2, 3, 4, 5, 6, 7]
+  result: {joint_1: 0, joint_2: 0, joint_3: 33, joint_4: 0, joint_5: 0, joint_6: 0, gripper: 0}
+- call: read('Status', 'joint_3', normalize=False, num_retry=3)
+  packets:
+  - [READ, 3, 65, 1]
+  result: 33
+- call: sync_read('Present_Voltage', normalize=False, num_retry=3)
+  packets:
+  - [SYNC_READ, 254, 62, 1, 1, 2, 3, 4, 5, 6, 7]
+  result: {joint_1: 120, joint_2: 120, joint_3: 120, joint_4: 68, joint_5: 120, joint_6: 120, gripper: 120}
+- call: read('Present_Voltage', 'joint_3', normalize=False, num_retry=3)
+  packets:
+  - [READ, 3, 62, 1]
+  result: 120
+- call: sync_read('Torque_Enable', normalize=False, num_retry=3)
+  packets:
+  - [SYNC_READ, 254, 40, 1, 1, 2, 3, 4, 5, 6, 7]
+  result: {joint_1: 1, joint_2: 1, joint_3: 1, joint_4: 1, joint_5: 1, joint_6: 1, gripper: 1}
+- call: read('Torque_Enable', 'joint_3', normalize=False, num_retry=3)
+  packets:
+  - [READ, 3, 40, 1]
+  result: 1
+- call: sync_read('Lock', normalize=False, num_retry=3)
+  packets:
+  - [SYNC_READ, 254, 55, 1, 1, 2, 3, 4, 5, 6, 7]
+  result: {joint_1: 1, joint_2: 1, joint_3: 1, joint_4: 1, joint_5: 1, joint_6: 1, gripper: 1}
+- call: read('Lock', 'joint_3', normalize=False, num_retry=3)
+  packets:
+  - [READ, 3, 55, 1]
+  result: 1
+- call: disable_torque()
+  packets:
+  - [WRITE, 1, 40, 0]
+  - [WRITE, 1, 55, 0]
+  - [WRITE, 2, 40, 0]
+  - [WRITE, 2, 55, 0]
+  - [WRITE, 3, 40, 0]
+  - [WRITE, 3, 55, 0]
+  - [WRITE, 4, 40, 0]
+  - [WRITE, 4, 55, 0]
+  - [WRITE, 5, 40, 0]
+  - [WRITE, 5, 55, 0]
+  - [WRITE, 6, 40, 0]
+  - [WRITE, 6, 55, 0]
+  - [WRITE, 7, 40, 0]
+  - [WRITE, 7, 55, 0]
+  result: null
+- call: 'write_calibration({''id'': 1, ''drive_mode'': 0, ''homing_offset'': 0, ''range_min'': 0, ''range_max'': 4095}, cache=False)'
+  packets:
+  - [WRITE, 1, 31, 0, 0]
+  - [WRITE, 1, 9, 0, 0]
+  - [WRITE, 1, 11, 255, 15]
+  result: null
+- call: 'write_calibration({''id'': 2, ''drive_mode'': 0, ''homing_offset'': 1000, ''range_min'': 34, ''range_max'': 4061},
+    cache=False)'
+  packets:
+  - [WRITE, 2, 31, 232, 3]
+  - [WRITE, 2, 9, 34, 0]
+  - [WRITE, 2, 11, 221, 15]
+  result: null
+- call: 'write_calibration({''id'': 3, ''drive_mode'': 0, ''homing_offset'': -1000, ''range_min'': 100, ''range_max'': 3900},
+    cache=False)'
+  packets:
+  - [WRITE, 3, 31, 232, 11]
+  - [WRITE, 3, 9, 100, 0]
+  - [WRITE, 3, 11, 60, 15]
+  result: null
+- call: 'write_calibration({''id'': 4, ''drive_mode'': 0, ''homing_offset'': 2047, ''range_min'': 0, ''range_max'': 4095},
+    cache=False)'
+  packets:
+  - [WRITE, 4, 31, 255, 7]
+  - [WRITE, 4, 9, 0, 0]
+  - [WRITE, 4, 11, 255, 15]
+  result: null
+- call: 'write_calibration({''id'': 5, ''drive_mode'': 0, ''homing_offset'': -2047, ''range_min'': 1, ''range_max'': 4094},
+    cache=False)'
+  packets:
+  - [WRITE, 5, 31, 255, 15]
+  - [WRITE, 5, 9, 1, 0]
+  - [WRITE, 5, 11, 254, 15]
+  result: null
+- call: 'write_calibration({''id'': 6, ''drive_mode'': 0, ''homing_offset'': 1, ''range_min'': 2000, ''range_max'': 2100},
+    cache=False)'
+  packets:
+  - [WRITE, 6, 31, 1, 0]
+  - [WRITE, 6, 9, 208, 7]
+  - [WRITE, 6, 11, 52, 8]
+  result: null
+- call: 'write_calibration({''id'': 7, ''drive_mode'': 0, ''homing_offset'': -1, ''range_min'': 1500, ''range_max'': 3200},
+    cache=False)'
+  packets:
+  - [WRITE, 7, 31, 1, 8]
+  - [WRITE, 7, 9, 220, 5]
+  - [WRITE, 7, 11, 128, 12]
+  result: null
+- call: write_calibration(all seven WRITE_CASES, cache=False)
+  packets:
+  - [WRITE, 1, 31, 0, 0]
+  - [WRITE, 1, 9, 0, 0]
+  - [WRITE, 1, 11, 255, 15]
+  - [WRITE, 2, 31, 232, 3]
+  - [WRITE, 2, 9, 34, 0]
+  - [WRITE, 2, 11, 221, 15]
+  - [WRITE, 3, 31, 232, 11]
+  - [WRITE, 3, 9, 100, 0]
+  - [WRITE, 3, 11, 60, 15]
+  - [WRITE, 4, 31, 255, 7]
+  - [WRITE, 4, 9, 0, 0]
+  - [WRITE, 4, 11, 255, 15]
+  - [WRITE, 5, 31, 255, 15]
+  - [WRITE, 5, 9, 1, 0]
+  - [WRITE, 5, 11, 254, 15]
+  - [WRITE, 6, 31, 1, 0]
+  - [WRITE, 6, 9, 208, 7]
+  - [WRITE, 6, 11, 52, 8]
+  - [WRITE, 7, 31, 1, 8]
+  - [WRITE, 7, 9, 220, 5]
+  - [WRITE, 7, 11, 128, 12]
+  result: null
+- call: write('Homing_Offset', 'joint_1', 0, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 1, 31, 0, 0]
+  result: null
+- call: write('Min_Position_Limit', 'joint_1', 0, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 1, 9, 0, 0]
+  result: null
+- call: write('Max_Position_Limit', 'joint_1', 4095, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 1, 11, 255, 15]
+  result: null
+- call: write('Homing_Offset', 'joint_2', 1000, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 2, 31, 232, 3]
+  result: null
+- call: write('Min_Position_Limit', 'joint_2', 34, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 2, 9, 34, 0]
+  result: null
+- call: write('Max_Position_Limit', 'joint_2', 4061, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 2, 11, 221, 15]
+  result: null
+- call: write('Homing_Offset', 'joint_3', -1000, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 3, 31, 232, 11]
+  result: null
+- call: write('Min_Position_Limit', 'joint_3', 100, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 3, 9, 100, 0]
+  result: null
+- call: write('Max_Position_Limit', 'joint_3', 3900, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 3, 11, 60, 15]
+  result: null
+- call: write('Homing_Offset', 'joint_4', 2047, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 4, 31, 255, 7]
+  result: null
+- call: write('Min_Position_Limit', 'joint_4', 0, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 4, 9, 0, 0]
+  result: null
+- call: write('Max_Position_Limit', 'joint_4', 4095, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 4, 11, 255, 15]
+  result: null
+- call: write('Homing_Offset', 'joint_5', -2047, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 5, 31, 255, 15]
+  result: null
+- call: write('Min_Position_Limit', 'joint_5', 1, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 5, 9, 1, 0]
+  result: null
+- call: write('Max_Position_Limit', 'joint_5', 4094, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 5, 11, 254, 15]
+  result: null
+- call: write('Homing_Offset', 'joint_6', 1, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 6, 31, 1, 0]
+  result: null
+- call: write('Min_Position_Limit', 'joint_6', 2000, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 6, 9, 208, 7]
+  result: null
+- call: write('Max_Position_Limit', 'joint_6', 2100, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 6, 11, 52, 8]
+  result: null
+- call: write('Homing_Offset', 'gripper', -1, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 7, 31, 1, 8]
+  result: null
+- call: write('Min_Position_Limit', 'gripper', 1500, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 7, 9, 220, 5]
+  result: null
+- call: write('Max_Position_Limit', 'gripper', 3200, normalize=False, num_retry=3)
+  packets:
+  - [WRITE, 7, 11, 128, 12]
+  result: null
+- call: 'read_calibration() on READ_CASES[0] {''joint_1'': [0, 0, 4095], ''joint_2'': [1000, 34, 4061], ''joint_3'': [3048,
+    100, 3900], ''joint_4'': [2047, 0, 4095], ''joint_5'': [4095, 1, 4094], ''joint_6'': [1, 2000, 2100], ''gripper'': [2049,
+    1500, 3200]}'
+  packets:
+  - [READ, 1, 9, 2]
+  - [READ, 1, 11, 2]
+  - [READ, 1, 31, 2]
+  - [READ, 2, 9, 2]
+  - [READ, 2, 11, 2]
+  - [READ, 2, 31, 2]
+  - [READ, 3, 9, 2]
+  - [READ, 3, 11, 2]
+  - [READ, 3, 31, 2]
+  - [READ, 4, 9, 2]
+  - [READ, 4, 11, 2]
+  - [READ, 4, 31, 2]
+  - [READ, 5, 9, 2]
+  - [READ, 5, 11, 2]
+  - [READ, 5, 31, 2]
+  - [READ, 6, 9, 2]
+  - [READ, 6, 11, 2]
+  - [READ, 6, 31, 2]
+  - [READ, 7, 9, 2]
+  - [READ, 7, 11, 2]
+  - [READ, 7, 31, 2]
   result:
     joint_1: {id: 1, drive_mode: 0, homing_offset: 0, range_min: 0, range_max: 4095}
     joint_2: {id: 2, drive_mode: 0, homing_offset: 1000, range_min: 34, range_max: 4061}
@@ -109,15 +286,42 @@ read_calibration:
     joint_5: {id: 5, drive_mode: 0, homing_offset: -2047, range_min: 1, range_max: 4094}
     joint_6: {id: 6, drive_mode: 0, homing_offset: 1, range_min: 2000, range_max: 2100}
     gripper: {id: 7, drive_mode: 0, homing_offset: -1, range_min: 1500, range_max: 3200}
-  writes: []
-- registers:
-    joint_1: [2048, 0, 4095]
-    joint_2: [4101, 0, 4095]
-    joint_3: [63493, 0, 4095]
-    joint_4: [0, 4095, 0]
-    joint_5: [0, 0, 65535]
-    joint_6: [0, 0, 4095]
-    gripper: [0, 0, 4095]
+- call: read('Homing_Offset', 'joint_3', normalize=False, num_retry=3) on READ_CASES[0]
+  packets:
+  - [READ, 3, 31, 2]
+  result: -1000
+- call: read('Min_Position_Limit', 'joint_3', normalize=False, num_retry=3) on READ_CASES[0]
+  packets:
+  - [READ, 3, 9, 2]
+  result: 100
+- call: read('Max_Position_Limit', 'joint_3', normalize=False, num_retry=3) on READ_CASES[0]
+  packets:
+  - [READ, 3, 11, 2]
+  result: 3900
+- call: 'read_calibration() on READ_CASES[1] {''joint_1'': [2048, 0, 4095], ''joint_2'': [4101, 0, 4095], ''joint_3'': [63493,
+    0, 4095], ''joint_4'': [0, 4095, 0], ''joint_5'': [0, 0, 65535], ''joint_6'': [0, 0, 4095], ''gripper'': [0, 0, 4095]}'
+  packets:
+  - [READ, 1, 9, 2]
+  - [READ, 1, 11, 2]
+  - [READ, 1, 31, 2]
+  - [READ, 2, 9, 2]
+  - [READ, 2, 11, 2]
+  - [READ, 2, 31, 2]
+  - [READ, 3, 9, 2]
+  - [READ, 3, 11, 2]
+  - [READ, 3, 31, 2]
+  - [READ, 4, 9, 2]
+  - [READ, 4, 11, 2]
+  - [READ, 4, 31, 2]
+  - [READ, 5, 9, 2]
+  - [READ, 5, 11, 2]
+  - [READ, 5, 31, 2]
+  - [READ, 6, 9, 2]
+  - [READ, 6, 11, 2]
+  - [READ, 6, 31, 2]
+  - [READ, 7, 9, 2]
+  - [READ, 7, 11, 2]
+  - [READ, 7, 31, 2]
   result:
     joint_1: {id: 1, drive_mode: 0, homing_offset: 0, range_min: 0, range_max: 4095}
     joint_2: {id: 2, drive_mode: 0, homing_offset: 5, range_min: 0, range_max: 4095}
@@ -126,32 +330,76 @@ read_calibration:
     joint_5: {id: 5, drive_mode: 0, homing_offset: 0, range_min: 0, range_max: 65535}
     joint_6: {id: 6, drive_mode: 0, homing_offset: 0, range_min: 0, range_max: 4095}
     gripper: {id: 7, drive_mode: 0, homing_offset: 0, range_min: 0, range_max: 4095}
-  writes: []
-read_present_position:
-- {raw: 0, result: 0}
-- {raw: 1, result: 1}
-- {raw: 2047, result: 2047}
-- {raw: 2048, result: 2048}
-- {raw: 4095, result: 4095}
-- {raw: 32769, result: -1}
-- {raw: 32773, result: -5}
-- {raw: 36863, result: -4095}
-- {raw: 32768, result: 0}
-read_writes: []
-disconnect_false_writes: []
-disconnect_true_writes:
-- [1, Torque_Enable, 0]
-- [1, Lock, 0]
-- [2, Torque_Enable, 0]
-- [2, Lock, 0]
-- [3, Torque_Enable, 0]
-- [3, Lock, 0]
-- [4, Torque_Enable, 0]
-- [4, Lock, 0]
-- [5, Torque_Enable, 0]
-- [5, Lock, 0]
-- [6, Torque_Enable, 0]
-- [6, Lock, 0]
-- [7, Torque_Enable, 0]
-- [7, Lock, 0]
-
+- call: read('Homing_Offset', 'joint_3', normalize=False, num_retry=3) on READ_CASES[1]
+  packets:
+  - [READ, 3, 31, 2]
+  result: -5
+- call: read('Min_Position_Limit', 'joint_3', normalize=False, num_retry=3) on READ_CASES[1]
+  packets:
+  - [READ, 3, 9, 2]
+  result: 0
+- call: read('Max_Position_Limit', 'joint_3', normalize=False, num_retry=3) on READ_CASES[1]
+  packets:
+  - [READ, 3, 11, 2]
+  result: 4095
+- call: read('Present_Position', 'joint_1', normalize=False, num_retry=3) on raw 0
+  packets:
+  - [READ, 1, 56, 2]
+  result: 0
+- call: read('Present_Position', 'joint_1', normalize=False, num_retry=3) on raw 1
+  packets:
+  - [READ, 1, 56, 2]
+  result: 1
+- call: read('Present_Position', 'joint_1', normalize=False, num_retry=3) on raw 2047
+  packets:
+  - [READ, 1, 56, 2]
+  result: 2047
+- call: read('Present_Position', 'joint_1', normalize=False, num_retry=3) on raw 2048
+  packets:
+  - [READ, 1, 56, 2]
+  result: 2048
+- call: read('Present_Position', 'joint_1', normalize=False, num_retry=3) on raw 4095
+  packets:
+  - [READ, 1, 56, 2]
+  result: 4095
+- call: read('Present_Position', 'joint_1', normalize=False, num_retry=3) on raw 32769
+  packets:
+  - [READ, 1, 56, 2]
+  result: -1
+- call: read('Present_Position', 'joint_1', normalize=False, num_retry=3) on raw 32773
+  packets:
+  - [READ, 1, 56, 2]
+  result: -5
+- call: read('Present_Position', 'joint_1', normalize=False, num_retry=3) on raw 36863
+  packets:
+  - [READ, 1, 56, 2]
+  result: -4095
+- call: read('Present_Position', 'joint_1', normalize=False, num_retry=3) on raw 32768
+  packets:
+  - [READ, 1, 56, 2]
+  result: 0
+- call: disconnect(disable_torque=False)
+  packets: []
+  result: null
+- call: disconnect(disable_torque=True)
+  packets:
+  - [WRITE, 1, 40, 0]
+  - [WRITE, 1, 55, 0]
+  - [WRITE, 2, 40, 0]
+  - [WRITE, 2, 55, 0]
+  - [WRITE, 3, 40, 0]
+  - [WRITE, 3, 55, 0]
+  - [WRITE, 4, 40, 0]
+  - [WRITE, 4, 55, 0]
+  - [WRITE, 5, 40, 0]
+  - [WRITE, 5, 55, 0]
+  - [WRITE, 6, 40, 0]
+  - [WRITE, 6, 55, 0]
+  - [WRITE, 7, 40, 0]
+  - [WRITE, 7, 55, 0]
+  result: null
+alarm_replies:
+- {status_byte: 1, call: 'read(''Present_Position'', ''joint_1'', normalize=False, num_retry=3)', raised: RuntimeError}
+- {status_byte: 1, call: 'write(''Min_Position_Limit'', ''joint_1'', 10, normalize=False, num_retry=3)', raised: RuntimeError}
+- {status_byte: 32, call: 'read(''Present_Position'', ''joint_1'', normalize=False, num_retry=3)', raised: RuntimeError}
+- {status_byte: 32, call: 'write(''Min_Position_Limit'', ''joint_1'', 10, normalize=False, num_retry=3)', raised: RuntimeError}

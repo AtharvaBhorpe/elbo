@@ -191,16 +191,45 @@ def test_bus_check_rejects_other_arms():
         cc.check_bus_ids(range(1, 7))
 
 
+
+
+def test_broadcast_ping_replies_are_parsed_and_garbage_is_refused():
+    def reply(motor_id, error=0):
+        body = bytes([motor_id, 2, error])
+        return b"\xff\xff" + body + bytes([~sum(body) & 0xFF])
+
+    assert cc.parse_ping_replies(reply(1) + reply(2, 0x20) + reply(8)) == {1: 0, 2: 0x20, 8: 0}
+    assert cc.parse_ping_replies(b"") == {}
+    with pytest.raises(cc.CalibrationError, match="garbled"):
+        cc.parse_ping_replies(reply(1) + b"\xff\xff\x02\x02\x00\x00")  # bad checksum
+    with pytest.raises(cc.CalibrationError, match="garbled"):
+        cc.parse_ping_replies(reply(1)[:-2])  # cut short
+    with pytest.raises(cc.CalibrationError, match="garbled"):
+        cc.parse_ping_replies(b"\x00" + reply(1))  # stray byte
+    with pytest.raises(cc.CalibrationError, match="ID 3 answered twice"):
+        cc.parse_ping_replies(reply(3) + reply(3))
+
+
+def test_alarm_bits_are_named_and_refused():
+    assert cc.describe_status(0x01) == "input voltage"
+    assert cc.describe_status(0x21) == "input voltage, overload"
+    assert cc.describe_status(0x10) == "bit 4"
+    cc.check_status({name: 0 for name in cc.MOTOR_IDS})
+    with pytest.raises(cc.CalibrationError, match=r"joint_3 \(servo ID 3\): status 0x05 \(input voltage, overheat\)"):
+        cc.check_status({**{name: 0 for name in cc.MOTOR_IDS}, "joint_3": 0x05})
+
+
 # The calibrator against the installed LeRobot and simulated servos ----------------
 # feetech_sim puts seven simulated STS3215 servos behind a pseudo-terminal: the real
 # LeRobot bus and rustypot talk to them byte for byte, and no real port is opened.
 
 FIXTURE = Path(__file__).resolve().parent / "fixtures" / "lerobot_0_6_1_feetech.yaml"
-# The calibration already stored in the simulated servos (invented values).
+# The calibration already stored in the simulated servos (synthetic values).
 STORED = {
     "joint_1": (10, 40, 4000), "joint_2": (-20, 50, 4010), "joint_3": (300, 60, 4020), "joint_4": (-400, 70, 4030),
     "joint_5": (5, 80, 4040), "joint_6": (-6, 90, 4050), "gripper": (700, 100, 4060),
 }
+RESET = (0, 0, 4095)
 
 
 def _sign_magnitude(offset):
@@ -226,6 +255,16 @@ def _raw(calibration):
     return {name: (_sign_magnitude(offset), low, high) for name, (offset, low, high) in calibration.items()}
 
 
+def _only_reads(sim):
+    return {packet[0] for packet in sim.packets()} <= feetech_sim.READ_ONLY_INSTRUCTIONS
+
+
+def _before_file(directory):
+    files = list(directory.glob("elbo.*.servo-before.json"))
+    assert len(files) == 1, files
+    return files[0]
+
+
 @pytest.fixture
 def arm():
     with feetech_sim.chain() as sim:
@@ -235,18 +274,27 @@ def arm():
 
 @pytest.fixture
 def run(monkeypatch, tmp_path):
-    """Run the calibrator on a simulated arm with typed answers; every joint swings 1200..3000."""
+    """Run the calibrator on a simulated arm with typed answers; every joint swings 1200..3000.
 
-    def run_calibrator(sim, answers, *args, stop_at=None):
+    ``answers`` are typed in order; an exception class in it is raised at that prompt, as
+    Ctrl-C raises KeyboardInterrupt. ``on_sweep`` maps a joint to a function called with
+    the simulator when that joint's sweep starts, to break the bus or press Ctrl-C there.
+    """
+
+    def run_calibrator(sim, answers, *args, on_sweep=None):
+        answers = list(answers)
         prompts = []
 
         def answer(prompt):
             prompts.append((prompt, len(sim.log)))
-            return answers.pop(0)
+            value = answers.pop(0)
+            if isinstance(value, type) and issubclass(value, BaseException):
+                raise value
+            return value
 
         def sweep(read_tick, start, label):
-            if label == stop_at:
-                raise KeyboardInterrupt
+            if on_sweep and label in on_sweep and start != 3000:
+                on_sweep[label](sim)
             read_tick()  # a real Present_Position read
             return 3000 if start != 3000 else 1200
 
@@ -262,19 +310,40 @@ def run(monkeypatch, tmp_path):
     return run_calibrator
 
 
+def _interrupt(sim):
+    raise KeyboardInterrupt
+
+
 ACCEPT_ALL = ["y"] * len(cc.MOTOR_IDS)
+FULL_RUN = ["WRITE_EEPROM", *ACCEPT_ALL, "WRITE_CALIBRATION"]
 
 
-def test_installed_lerobot_puts_the_same_raw_values_on_the_wire_as_0_6_1():
+def test_installed_lerobot_sends_the_same_packets_as_0_6_1():
     from lerobot.motors import Motor, MotorCalibration, MotorNormMode, SerialMotorsBus
 
     expected = yaml.safe_load(FIXTURE.read_text())
-    assert expected.pop("lerobot_version") == "0.6.1"
-    assert feetech_sim.record_bus_behaviour(SerialMotorsBus, Motor, MotorNormMode, MotorCalibration) == expected
+    assert expected["lerobot_version"] == "0.6.1"
+    actual = feetech_sim.record_bus_behaviour(SerialMotorsBus, Motor, MotorNormMode, MotorCalibration)
+    assert [call["call"] for call in actual["calls"]] == [call["call"] for call in expected["calls"]]
+    for mine, theirs in zip(actual["calls"], expected["calls"], strict=True):
+        assert mine["result"] == theirs["result"], mine["call"]
+        assert feetech_sim.writes_of(mine["packets"]) == feetech_sim.writes_of(theirs["packets"]), mine["call"]
+        assert feetech_sim.reads_of(mine["packets"]) == feetech_sim.reads_of(theirs["packets"]), mine["call"]
+        assert {packet[0] for packet in mine["packets"]} <= {"PING", "READ", "SYNC_READ", "WRITE"}, mine["call"]
 
 
-def test_full_calibration_writes_the_record_to_the_servos(arm, run, tmp_path):
-    assert run(arm, ["WRITE_EEPROM", *ACCEPT_ALL, "WRITE_CALIBRATION"]) == 0
+def test_installed_lerobot_ignores_alarm_bits_that_0_6_1_raised_on():
+    """The known difference: why the calibrator reads the Status register itself."""
+    from lerobot.motors import Motor, MotorCalibration, MotorNormMode, SerialMotorsBus
+
+    expected = yaml.safe_load(FIXTURE.read_text())["alarm_replies"]
+    actual = feetech_sim.record_bus_behaviour(SerialMotorsBus, Motor, MotorNormMode, MotorCalibration)["alarm_replies"]
+    assert [entry.get("raised") for entry in expected] == ["RuntimeError"] * 4
+    assert [entry.get("raised") for entry in actual] == [None] * 4
+
+
+def test_full_calibration_writes_the_record_and_keeps_the_servos_values_from_before(arm, run, tmp_path, capsys):
+    assert run(arm, FULL_RUN) == 0
 
     record = json.loads((tmp_path / "elbo.json").read_text())["motors"]
     expected = {name: (item["homing_offset"], item["range_min"], item["range_max"]) for name, item in record.items()}
@@ -285,6 +354,16 @@ def test_full_calibration_writes_the_record_to_the_servos(arm, run, tmp_path):
     assert {path.name for path in tmp_path.glob("elbo.*.yaml")} == {
         "elbo.state.yaml", "elbo.control.yaml", "elbo.joint_limits.yaml",
     }
+    before = json.loads(_before_file(tmp_path).read_text())["motors"]
+    assert {name: (m["homing_offset"], m["range_min"], m["range_max"]) for name, m in before.items()} == STORED
+    assert _before_file(tmp_path).name in capsys.readouterr().out
+
+
+def test_the_servos_values_are_saved_before_the_first_write(arm, run, tmp_path):
+    seen = []
+    arm.on_write = lambda servo, address, data: seen.append(list(tmp_path.glob("elbo.*.servo-before.json")))
+    assert run(arm, FULL_RUN) == 0
+    assert seen and seen[0] != []
 
 
 def test_nothing_reaches_the_bus_before_write_eeprom(arm, run, tmp_path):
@@ -292,59 +371,166 @@ def test_nothing_reaches_the_bus_before_write_eeprom(arm, run, tmp_path):
     assert arm.log == []
     assert list(tmp_path.iterdir()) == []
 
-    assert run(arm, ["WRITE_EEPROM", *ACCEPT_ALL, "WRITE_CALIBRATION"]) == 0
+    assert run(arm, FULL_RUN) == 0
     assert run.prompts[0][0].startswith("Type WRITE_EEPROM")
     assert run.prompts[0][1] == 0  # no packet at all had been sent when the question was asked
 
 
+def _mute_reads(motor_id):
+    def setup(sim):
+        sim.servos[motor_id].answers_reads = False
+    return setup
+
+
 @pytest.mark.parametrize(
-    "ids, models, error, message",
+    "ids, setup, error, message",
     [
-        (range(1, 9), {}, cc.CalibrationError, "ID 8"),
-        ([1, 2, 3, 4, 5, 6, 7, 12], {}, cc.CalibrationError, "ID 12"),
-        (range(1, 7), {}, cc.CalibrationError, "missing motor IDs: 7"),
-        ([1, 2, 4, 5, 6, 7], {}, cc.CalibrationError, "missing motor IDs: 3"),
-        (range(1, 8), {3: 1284}, RuntimeError, "incorrect model numbers"),
+        (range(1, 9), None, cc.CalibrationError, "ID 8"),
+        ([1, 2, 3, 4, 5, 6, 7, 12], None, cc.CalibrationError, "ID 12"),
+        (range(1, 9), _mute_reads(8), cc.CalibrationError, "ID 8"),  # answers the ping, never a read
+        (range(1, 7), None, cc.CalibrationError, "missing motor IDs: 7"),
+        ([1, 2, 4, 5, 6, 7], None, cc.CalibrationError, "missing motor IDs: 3"),
+        (range(1, 8), _mute_reads(3), RuntimeError, "Missing motor IDs"),
+        (range(1, 8), lambda sim: sim.servos[3].set("Model_Number", 1284), RuntimeError, "incorrect model numbers"),
+        (range(1, 8), lambda sim: sim.servos[3].alarm(0x01), cc.CalibrationError, r"joint_3.*input voltage"),
+        (range(1, 8), lambda sim: sim.servos[6].set("Status", 0x20), cc.CalibrationError, r"joint_6.*overload"),
     ],
 )
-def test_an_arm_that_is_not_elbo_is_left_exactly_as_it_was(run, tmp_path, ids, models, error, message):
-    with feetech_sim.chain(ids, models=models) as sim:
+def test_an_arm_that_is_not_elbo_or_has_an_alarm_is_left_exactly_as_it_was(run, tmp_path, ids, setup, error, message):
+    with feetech_sim.chain(ids) as sim:
+        if setup:
+            setup(sim)
         before = [bytes(servo.memory) for servo in sim.servos.values()]
         with pytest.raises(error, match=message):
             run(sim, ["WRITE_EEPROM"])
-        assert sim.writes() == []
+        assert _only_reads(sim)
         assert [bytes(servo.memory) for servo in sim.servos.values()] == before
     assert list(tmp_path.iterdir()) == []
 
 
-def test_previous_calibration_is_restored_after_a_failure_midway(arm, run, tmp_path):
-    with pytest.raises(KeyboardInterrupt):
-        run(arm, ["WRITE_EEPROM", "y", "y"], stop_at="joint_3")
-    assert any(write[1] == "Homing_Offset" and write[2] == 0 for write in arm.writes())  # joint_1 was reset
-    assert _registers(arm) == _raw(STORED)
-    assert list(tmp_path.iterdir()) == []
-
-
-def test_previous_calibration_is_restored_when_write_calibration_is_declined(arm, run, tmp_path):
-    assert run(arm, ["WRITE_EEPROM", *ACCEPT_ALL, "no"]) == 2
-    assert _registers(arm) == _raw(STORED)
-    assert list(tmp_path.iterdir()) == []
-
-
-def test_a_readback_mismatch_fails_and_restores_the_previous_calibration(arm, run, tmp_path):
-    arm.servos[5].ignored.add("Max_Position_Limit")  # acknowledges the write, keeps its old value
-    with pytest.raises(RuntimeError, match="joint_5 EEPROM readback differs"):
-        run(arm, ["WRITE_EEPROM", *ACCEPT_ALL, "WRITE_CALIBRATION"])
-    assert _registers(arm) == _raw(STORED)
+def _assert_restored(sim, tmp_path, out):
+    assert _registers(sim) == _raw(STORED)
+    assert "previous calibration restored and verified" in out.lower()
+    assert _before_file(tmp_path).name in out
     assert not (tmp_path / "elbo.json").exists()
 
 
-def _write_record(directory, calibration):
+def test_ctrl_c_midway_restores_and_verifies_the_previous_calibration(arm, run, tmp_path, capsys):
+    assert run(arm, ["WRITE_EEPROM", "y", "y"], on_sweep={"joint_3": _interrupt}) == 130
+    assert any(p[:3] == ["WRITE", 1, 31] and p[3:] == [0, 0] for p in arm.packets())  # joint_1 was reset
+    _assert_restored(arm, tmp_path, capsys.readouterr().out)
+
+
+def test_ctrl_c_at_write_calibration_restores_and_verifies(arm, run, tmp_path, capsys):
+    assert run(arm, ["WRITE_EEPROM", *ACCEPT_ALL, KeyboardInterrupt]) == 130
+    _assert_restored(arm, tmp_path, capsys.readouterr().out)
+
+
+def test_declining_write_calibration_restores_and_verifies(arm, run, tmp_path, capsys):
+    assert run(arm, ["WRITE_EEPROM", *ACCEPT_ALL, "no"]) == 2
+    _assert_restored(arm, tmp_path, capsys.readouterr().out)
+
+
+def test_a_readback_mismatch_fails_and_restores_the_previous_calibration(arm, run, tmp_path, capsys):
+    arm.servos[5].ignored.add("Max_Position_Limit")  # acknowledges the write, keeps its old value
+    assert run(arm, FULL_RUN) == 1
+    captured = capsys.readouterr()
+    assert "joint_5 EEPROM readback differs" in captured.err
+    _assert_restored(arm, tmp_path, captured.out)
+
+
+def test_an_alarm_before_the_final_write_stops_it_and_restores(arm, run, tmp_path, capsys):
+    run_result = run(arm, FULL_RUN, on_sweep={"gripper": lambda sim: sim.servos[4].alarm(0x08)})
+    assert run_result == 1
+    captured = capsys.readouterr()
+    assert "joint_4" in captured.err and "overcurrent" in captured.err
+    _assert_restored(arm, tmp_path, captured.out)
+
+
+def test_a_dead_bus_says_which_joints_were_touched_and_where_the_old_values_are(arm, run, tmp_path, capsys):
+    def die_then_ctrl_c(sim):
+        sim.die()
+        raise KeyboardInterrupt
+
+    assert run(arm, ["WRITE_EEPROM", "y", "y"], on_sweep={"joint_3": die_then_ctrl_c}) == 130
+    out = capsys.readouterr().out
+    before = _before_file(tmp_path)
+    assert "RESTORE NOT VERIFIED" in out and "the bus did not answer" in out and before.name in out
+    for name in ("joint_1", "joint_2", "joint_3"):
+        assert f"{name} may hold homing offset 0, EEPROM 0..4095" in out
+    assert "joint_4 may hold" not in out
+    assert _registers(arm) == {**_raw(STORED), "joint_1": RESET, "joint_2": RESET, "joint_3": RESET}
+    saved = json.loads(before.read_text())["motors"]
+    assert {name: (m["homing_offset"], m["range_min"], m["range_max"]) for name, m in saved.items()} == STORED
+
+
+def test_one_dead_servo_does_not_stop_the_restore_of_the_others(arm, run, tmp_path, capsys):
+    def servo_2_dies(sim):
+        sim.servos[2].dead = True
+        raise KeyboardInterrupt
+
+    assert run(arm, ["WRITE_EEPROM", "y", "y"], on_sweep={"joint_3": servo_2_dies}) == 130
+    out = capsys.readouterr().out
+    assert _registers(arm) == {**_raw(STORED), "joint_2": RESET}
+    assert "RESTORE NOT VERIFIED: joint_2" in out and "--joint joint_2" in out
+    assert "verified on joint_1, joint_3" in out
+
+
+def test_a_restore_that_does_not_stick_is_reported_per_joint(arm, run, tmp_path, capsys):
+    def servo_2_stops_storing_offsets(sim):
+        sim.servos[2].ignored.add("Homing_Offset")
+        raise KeyboardInterrupt
+
+    assert run(arm, ["WRITE_EEPROM", "y", "y"], on_sweep={"joint_3": servo_2_stops_storing_offsets}) == 130
+    out = capsys.readouterr().out
+    assert ("RESTORE FAILED: joint_2 holds homing offset 0, EEPROM 50..4010, "
+            "should hold homing offset -20, EEPROM 50..4010") in out
+    assert _before_file(tmp_path).name in out and "--joint joint_2" in out
+
+
+def test_ctrl_c_during_the_restore_still_names_the_touched_joints_and_the_file(arm, run, tmp_path, monkeypatch, capsys):
+    from lerobot.motors import SerialMotorsBus
+
+    def interrupted(self, *args, num_retry=0, **kwargs):
+        if num_retry == 3:  # the restore's writes ask for 3 retries
+            raise KeyboardInterrupt
+        return real(self, *args, num_retry=num_retry, **kwargs)
+
+    real = SerialMotorsBus.write
+    monkeypatch.setattr(SerialMotorsBus, "write", interrupted)
+    assert run(arm, ["WRITE_EEPROM", "y", "y"], on_sweep={"joint_3": _interrupt}) == 130
+    out = capsys.readouterr().out
+    assert "RESTORE INTERRUPTED" in out and "joint_1, joint_2, joint_3" in out and _before_file(tmp_path).name in out
+    assert all(arm.servos[motor_id].get("Torque_Enable") == 0 for motor_id in cc.MOTOR_IDS.values())
+
+
+def test_files_are_written_when_the_calibration_was_committed_but_torque_off_fails(arm, run, tmp_path, monkeypatch, capsys):
+    from lerobot.motors import SerialMotorsBus
+
+    real = SerialMotorsBus.disable_torque
+
+    def failing_at_disconnect(self, motors=None, num_retry=0):
+        if num_retry == 5:  # disconnect(disable_torque=True) asks for 5 retries
+            raise ConnectionError("Failed to disable torque (simulated)")
+        return real(self, motors, num_retry)
+
+    monkeypatch.setattr(SerialMotorsBus, "disable_torque", failing_at_disconnect)
+    assert run(arm, FULL_RUN) == 1
+    record = json.loads((tmp_path / "elbo.json").read_text())["motors"]
+    assert _registers(arm) == _raw({n: (i["homing_offset"], i["range_min"], i["range_max"]) for n, i in record.items()})
+    assert (tmp_path / "elbo.control.yaml").exists()
+    out = capsys.readouterr().out
+    assert "torque" in out.lower() and "Failed to disable torque (simulated)" in out
+
+
+def _write_record(directory, calibration, drop=()):
     record = {}
     for name, (offset, low, high) in calibration.items():
         item = cc.calibrate(name, cc.Measurement(3000, 1200))
         item.pop("warnings")
         item.update(homing_offset=offset, range_min=low, range_max=high)
+        for key in drop:
+            item.pop(key)
         record[name] = item
     (directory / "elbo.json").write_text(
         json.dumps({"schema": cli.SCHEMA, "robot_id": "elbo", "motors": record})
@@ -356,95 +542,72 @@ def test_check_reads_only_and_passes_when_the_servos_hold_the_record(arm, run, t
     files = sorted(tmp_path.iterdir())
     assert run(arm, [], "--check") == 0
     assert run.prompts == []
-    assert arm.writes() == []
+    assert _only_reads(arm)
     assert all(arm.servos[motor_id].get("Torque_Enable") == 1 for motor_id in cc.MOTOR_IDS.values())
     assert sorted(tmp_path.iterdir()) == files
-    out = capsys.readouterr().out
-    for name in cc.MOTOR_IDS:
-        assert f"{name}" in out
-    assert "MISMATCH" not in out
+    lines = [line for line in capsys.readouterr().out.splitlines() if "servo ID" in line]
+    assert len(lines) == 7
+    assert all(" OK " in line and "status 0" in line and "12.0 V" in line for line in lines)
 
 
 def test_check_fails_on_a_motor_that_differs_from_the_record(arm, run, tmp_path, capsys):
     _write_record(tmp_path, STORED)
     _store(arm, {"joint_4": (-400, 71, 4030)})
     assert run(arm, [], "--check") == 1
-    assert arm.writes() == []
+    assert _only_reads(arm)
     out = capsys.readouterr().out
     assert "joint_4" in out and "MISMATCH" in out and "range_min" in out
 
 
-def test_check_refuses_another_arm_without_writing(run, tmp_path):
+def test_check_fails_on_an_alarm_and_names_it(arm, run, tmp_path, capsys):
     _write_record(tmp_path, STORED)
-    with feetech_sim.chain(range(1, 9)) as sim:
-        with pytest.raises(cc.CalibrationError, match="ID 8"):
-            run(sim, [], "--check")
-        assert sim.writes() == []
+    arm.servos[6].alarm(0x20)
+    arm.servos[6].set("Present_Voltage", 71)
+    assert run(arm, [], "--check") == 1
+    assert _only_reads(arm)
+    line = next(line for line in capsys.readouterr().out.splitlines() if "joint_6" in line)
+    assert "status 0x20 (overload)" in line and "7.1 V" in line
 
 
-def test_check_needs_a_record(arm, run):
-    with pytest.raises(FileNotFoundError):
-        run(arm, [], "--check")
+def test_check_takes_a_record_without_drive_mode_as_zero_and_says_so(arm, run, tmp_path, capsys):
+    _write_record(tmp_path, STORED, drop=("drive_mode",))
+    assert run(arm, [], "--check") == 0
+    assert "no drive_mode" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize(
+    "ids, setup, message",
+    [
+        (range(1, 9), None, "ID 8"),
+        (range(1, 8), lambda sim: sim.servos[2].__setattr__("answers_reads", False), "Missing motor IDs"),
+        ([], None, "missing motor IDs"),
+    ],
+)
+def test_check_says_in_one_line_when_it_could_not_check(run, tmp_path, capsys, ids, setup, message):
+    _write_record(tmp_path, STORED)
+    with feetech_sim.chain(ids) as sim:
+        if setup:
+            setup(sim)
+        assert run(sim, [], "--check") == 3
+        assert _only_reads(sim)
+    captured = capsys.readouterr()
+    assert "Traceback" not in captured.err
+    lines = [line for line in captured.err.splitlines() if line.strip()]
+    assert len(lines) == 1 and lines[0].startswith("Could not check:") and message in lines[0]
+
+
+def test_check_without_a_port_or_a_record_could_not_check(arm, run, tmp_path, monkeypatch, capsys):
+    assert run(arm, [], "--check") == 3  # no record
     assert arm.log == []
+    _write_record(tmp_path, STORED)
+    monkeypatch.setattr(arm, "port", str(tmp_path / "no-such-port"))
+    assert run(arm, [], "--check") == 3
+    err = capsys.readouterr().err
+    assert "Traceback" not in err and err.count("Could not check:") == 2
 
 
-@pytest.fixture
-def files(tmp_path):
-    """Return a checker that edits valid files before it checks them."""
-    state, control, limits = cc.write_ros_files(tmp_path, "elbo", _full_record())
-
-    def check(config=state, edit_joints=None, edit_limits=None):
-        for path, key, edit in ((config, "joints", edit_joints), (limits, "joint_limits", edit_limits)):
-            if edit:
-                data = yaml.safe_load(path.read_text())
-                edit(data[key])
-                path.write_text(yaml.safe_dump(data))
-        cc.check_hardware_files(str(config), str(limits))
-
-    check.state, check.control, check.limits = state, control, limits
-    return check
-
-
-def test_written_files_pass_the_hardware_check(files):
-    files(files.state)
-    files(files.control)
-
-
-@pytest.mark.parametrize(
-    "edit",
-    [
-        lambda joints: joints.update(joint_7={"id": 7, "center_tick": 2048, "direction": 1}),
-        lambda joints: joints.pop("joint_4"),
-        lambda joints: joints["gripper"].update(id=8),
-        lambda joints: joints["joint_2"].update(id=1),
-        lambda joints: joints["joint_2"].pop("id"),
-    ],
-)
-def test_wrong_motors_fail_the_hardware_check(files, edit):
-    with pytest.raises(cc.CalibrationError):
-        files(edit_joints=edit)
-
-
-@pytest.mark.parametrize(
-    "edit",
-    [
-        lambda limits: limits["joint_2"].update(lower=-1.6122),
-        lambda limits: limits["joint_3"].update(upper=1.7533),
-        lambda limits: limits["gripper"].update(upper=2.5),
-        lambda limits: limits["joint_1"].update(lower=1.0, upper=0.5),
-        lambda limits: limits["joint_1"].update(lower=float("nan")),
-        lambda limits: limits["joint_1"].pop("lower"),
-        lambda limits: limits.pop("gripper"),
-        lambda limits: limits.update(joint_7={"lower": -1.0, "upper": 1.0}),
-    ],
-)
-def test_unsafe_limits_fail_the_hardware_check(files, edit):
-    with pytest.raises(cc.CalibrationError):
-        files(edit_limits=edit)
-
-
-@pytest.mark.parametrize("text", ["", "joints: 3\n", "joint_limits: [\n"])
-def test_unreadable_files_fail_the_hardware_check(files, text):
-    files.state.write_text(text)
-    with pytest.raises(cc.CalibrationError):
-        files()
+def test_check_compares_every_motor(arm, run):
+    with pytest.raises(SystemExit) as stop:
+        run(arm, [], "--check", "--joint", "joint_1")
+    assert stop.value.code == 2
+    assert arm.log == []

@@ -2,7 +2,9 @@
 
 LeRobot has no Elbo robot class, so this script drives LeRobot's generic
 SerialMotorsBus directly. First it checks that exactly servo IDs 1 to 7 answer on
-the port, and touches nothing otherwise. Then, for every selected motor, it:
+the port and that no motor reports an alarm, and touches nothing otherwise. It saves
+the calibration the servos hold to ``<robot-id>.<time>.servo-before.json`` before its
+first write. Then, for every selected motor, it:
 
 1. resets the homing offset to 0 and opens the EEPROM position limits;
 2. samples the position while you move the joint by hand to its positive stop,
@@ -10,11 +12,15 @@ the port, and touches nothing otherwise. Then, for every selected motor, it:
 3. computes the homing offset, direction, zero tick, and safe limits;
 4. writes Homing_Offset and Min/Max_Position_Limit to EEPROM and reads them back.
 
-Torque stays disabled for the whole run. If anything fails before the final
-write, the previous EEPROM calibration is restored.
+Torque stays disabled for the whole run. If anything fails or is cancelled before
+the final write is confirmed, Ctrl-C included, the previous calibration is written
+back, read back and compared, and the script says which joints, if any, do not hold
+it.
 
 With --check it writes nothing: it compares the calibration stored in the servos
-with the record file, prints the present positions, and leaves torque as it was.
+with the record file, prints each motor's status and voltage and its present
+position, and leaves torque as it was. Exit 0: everything matches and no alarm;
+1: a mismatch or an alarm; 3: the arm could not be checked.
 """
 
 from __future__ import annotations
@@ -24,6 +30,7 @@ import json
 import select
 import sys
 import time
+import traceback
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
@@ -38,15 +45,25 @@ from elbo_description.calibration import (
     atomic_write,
     calibrate,
     check_bus_ids,
+    check_status,
+    describe_status,
     merge_record,
+    parse_ping_replies,
     unwrap,
     validate_record,
     write_ros_files,
 )
 
 SCHEMA = "elbo-calibration/1"
+BEFORE_SCHEMA = "elbo-servo-before/1"
 MODEL = "sts3215"
 CALIBRATION_FIELDS = ("id", "drive_mode", "homing_offset", "range_min", "range_max")
+# The calibration registers, in the order write_calibration writes them, with their record keys.
+REGISTERS = (("homing_offset", "Homing_Offset"), ("range_min", "Min_Position_Limit"), ("range_max", "Max_Position_Limit"))
+RESET_VALUES = (0, 0, 4095)  # homing offset, range_min, range_max while a joint is measured
+CHECK_COULD_NOT = 3
+# A Feetech protocol-0 PING to the broadcast id: FF FF, id FE, length 2, instruction 1, checksum.
+BROADCAST_PING = bytes([0xFF, 0xFF, 0xFE, 0x02, 0x01, 0xFE])
 
 # Positive directions in the zero pose: upper arm vertical, forearm and gripper
 # horizontal and pointing forward (+X of base_link), camera on top.
@@ -112,83 +129,188 @@ def _print_result(name: str, item: dict) -> None:
         print(f"  WARNING: {warning}")
 
 
-def scan_bus_ids(port: str, num_retry: int = 3) -> dict[int, int]:
-    """Every servo ID answering a broadcast ping on ``port``, with its model number.
+def ping_bus_ids(port: str, num_retry: int = 3) -> dict[int, int]:
+    """Every servo ID answering a broadcast ping on ``port``, with its status byte.
 
-    LeRobot's bus has no broadcast ping of its own, so rustypot, its serial layer,
-    sends one at LeRobot's baud rate and reads the model number of each servo that
-    answered. Only reads: nothing is written to any servo.
+    LeRobot 0.7 has no broadcast ping, and rustypot's broadcast scan drops an ID whose
+    model number cannot be read. So the ping is sent here, as LeRobot 0.6.1's
+    broadcast_ping did, and every answer counts. Sends nothing but that PING.
     """
-    import rustypot
+    import serial
     from lerobot.motors import SerialMotorsBus
 
-    _, definition = rustypot.find_model(MODEL)
-    timeout = SerialMotorsBus.default_timeout / 1000
-    found: dict[int, int] = {}
-    for _ in range(1 + num_retry):  # an empty answer is tried again, as 0.6.1's broadcast_ping(num_retry=3) did
-        with rustypot.Bus(port, SerialMotorsBus.default_baudrate, timeout, {}) as raw:
-            found = raw.broadcast_scan(definition)
-        if found:
-            break
-    return found
+    baudrate = SerialMotorsBus.default_baudrate
+    # As long as LeRobot 0.6.1 listened: 253 answers of 6 bytes at 10 bits a byte, 3 ms
+    # per ID, and 16 ms for the latency timer of a USB adapter.
+    window = 6 * 253 * 10 / baudrate + 0.003 * 253 + 0.016
+    for _ in range(1 + num_retry):  # no answer at all is tried again, as 0.6.1 did
+        with serial.Serial(port, baudrate, timeout=0.01) as link:
+            link.reset_input_buffer()
+            link.write(BROADCAST_PING)
+            link.flush()
+            answer = bytearray()
+            deadline = time.monotonic() + window
+            while time.monotonic() < deadline:
+                answer += link.read(4096)
+        if answer:
+            return parse_ping_replies(bytes(answer))
+    return {}
+
+
+def read_health(bus) -> dict[str, tuple[int, int]]:
+    """Status (alarm bits) and Present_Voltage (0.1 V) of every motor. Only reads."""
+    status = bus.sync_read("Status", normalize=False, num_retry=3)
+    voltage = bus.sync_read("Present_Voltage", normalize=False, num_retry=3)
+    return {name: (int(status[name]), int(voltage[name])) for name in MOTOR_IDS}
 
 
 def connect_elbo(port: str):
-    """Connect to Elbo's seven servos after checking that no other servo is on the bus.
+    """Connect to Elbo's seven servos after checking that no other device answers.
 
-    The ID check and LeRobot's handshake (model number and firmware of each motor) only
-    read. If either fails, the port is closed with the torque left as it was.
+    The ID check, LeRobot's handshake (model number and firmware of each motor) and the
+    status and voltage reads only read. If any fails, the port is closed with the torque
+    left as it was. Returns the bus and each motor's (status, voltage).
     """
     from lerobot.motors import Motor, MotorNormMode, SerialMotorsBus
 
-    check_bus_ids(scan_bus_ids(port))
+    check_bus_ids(ping_bus_ids(port))
     motors = {name: Motor(motor_id, MODEL, MotorNormMode.RANGE_M100_100) for name, motor_id in MOTOR_IDS.items()}
     bus = SerialMotorsBus(port=port, motors=motors)
     try:
         bus.connect()
-    except Exception:
+        health = read_health(bus)
+    except BaseException:
         bus.disconnect(disable_torque=False)  # leave an unknown arm exactly as it was
         raise
-    return bus
+    return bus, health
 
 
 def _calibration_fields(calibration) -> dict:
     return {key: int(getattr(calibration, key)) for key in CALIBRATION_FIELDS}
 
 
-def check(port: str, json_path: Path) -> int:
-    """Compare the servos' stored calibration with the record; write nothing."""
-    if not json_path.is_file():
-        raise FileNotFoundError(f"--check needs a calibration record: {json_path}")
-    record = json.loads(json_path.read_text())["motors"]
-    validate_record(record)
+def _values(calibration) -> tuple[int, int, int]:
+    return tuple(int(getattr(calibration, key)) for key, _ in REGISTERS)
 
-    bus = connect_elbo(port)
+
+def _describe(values) -> str:
+    return f"homing offset {values[0]}, EEPROM {values[1]}..{values[2]}"
+
+
+def _read_back(bus, names) -> dict[str, tuple[int, int, int] | None]:
+    """Each motor's calibration registers, None for a motor that did not answer."""
     try:
         stored = bus.read_calibration()
-        present = {name: int(bus.read("Present_Position", name, normalize=False, num_retry=3)) for name in MOTOR_IDS}
-    finally:
-        bus.disconnect(disable_torque=False)  # torque stays as it was
+        return {name: _values(stored[name]) for name in names}
+    except Exception:  # noqa: BLE001 - one silent motor fails the whole Sync Read: read one by one
+        pass
+    held = {}
+    for name in names:
+        try:
+            held[name] = tuple(int(bus.read(register, name, normalize=False, num_retry=3)) for _, register in REGISTERS)
+        except Exception:  # noqa: BLE001
+            held[name] = None
+    return held
 
-    matches = True
+
+def restore(bus, previous: dict, touched: dict, before_path: Path) -> list[str]:
+    """Write the previous calibration back, touched motors only, read every motor back, and say how it went.
+
+    ``previous`` and ``touched`` map motor names to (homing offset, range_min, range_max):
+    the values before this run, and the last values written in it. Every register is
+    tried, with retries, whatever failed before it.
+    """
+    if not touched:
+        return [f"No calibration register was written; the servos keep the values saved in {before_path}."]
+    unanswered = {}
+    for name in touched:
+        for index, (_, register) in enumerate(REGISTERS):
+            try:
+                bus.write(register, name, previous[name][index], normalize=False, num_retry=3)
+            except Exception:  # noqa: BLE001 - carry on with the other registers and motors
+                unanswered.setdefault(name, []).append(register)
+    held = _read_back(bus, list(previous))
+
+    failed = [name for name in previous if held[name] is not None and held[name] != previous[name]]
+    silent = [name for name in previous if held[name] is None]
+    if not failed and not silent:
+        return [
+            f"Previous calibration restored and verified on {', '.join(touched)}. "
+            f"The servos' values from before this run are saved in {before_path}."
+        ]
+    rerun = "rerun the calibrator with `--joint {name}` (a full calibration if there is no record yet)"
+    lines = []
+    if unanswered:
+        lines.append("Restore writes that got no answer: " + "; ".join(
+            f"{name} ({', '.join(registers)})" for name, registers in unanswered.items()
+        ))
+    if all(held[name] is None for name in previous):
+        lines.append("RESTORE NOT VERIFIED: the bus did not answer, so nothing could be read back.")
+    if verified := [name for name in touched if name not in failed and name not in silent]:
+        lines.append(f"Previous calibration restored and verified on {', '.join(verified)}.")
+    for name in failed:
+        lines.append(
+            f"RESTORE FAILED: {name} holds {_describe(held[name])}, should hold {_describe(previous[name])}, "
+            f"saved in {before_path}; " + rerun.format(name=name) + "."
+        )
+    for name in silent:
+        if name in touched:
+            lines.append(
+                f"RESTORE NOT VERIFIED: {name} did not answer; {name} may hold {_describe(touched[name])} "
+                f"(the last values written to it) instead of {_describe(previous[name])}, saved in {before_path}; "
+                + rerun.format(name=name) + "."
+            )
+        else:
+            lines.append(f"{name} did not answer, but nothing was written to it: it should still hold its values.")
+    return lines
+
+
+def check(port: str, json_path: Path) -> int:
+    """Compare the servos' stored calibration with the record; write nothing."""
+    try:
+        if not json_path.is_file():
+            raise FileNotFoundError(f"--check needs a calibration record: {json_path}")
+        record = json.loads(json_path.read_text())["motors"]
+        validate_record(record)
+        no_drive_mode = [name for name in MOTOR_IDS if "drive_mode" not in record[name]]
+        bus, health = connect_elbo(port)
+        try:
+            stored = bus.read_calibration()
+            present = {name: int(bus.read("Present_Position", name, normalize=False, num_retry=3)) for name in MOTOR_IDS}
+        finally:
+            bus.disconnect(disable_torque=False)  # torque stays as it was
+    except Exception as error:  # noqa: BLE001 - every reason the arm could not be checked
+        print(f"Could not check: {' '.join(str(error).split())}", file=sys.stderr)
+        return CHECK_COULD_NOT
+
+    matches, alarms = True, []
     print(f"Stored servo calibration compared with {json_path}:")
+    if no_drive_mode:
+        print(f"  Note: the record has no drive_mode for {', '.join(no_drive_mode)}; taken as 0 "
+              "(a Feetech servo has no drive mode register).")
     for name, motor_id in MOTOR_IDS.items():
-        item = record[name]
+        item = {"drive_mode": 0, **record[name]}
         actual = _calibration_fields(stored[name])
         differences = [f"{key} servo {actual[key]} record {item[key]}" for key in CALIBRATION_FIELDS if actual[key] != item[key]]
+        status, voltage = health[name]
+        if status:
+            alarms.append(name)
+        state = f"status 0x{status:02x} ({describe_status(status)}) ALARM" if status else "status 0"
         tick = present[name] % 4096
         angle = item["direction"] * (tick - item["center_tick"]) * RAD_PER_TICK
-        position = f"present tick {tick:4d} ({angle:+.3f} rad)"
+        tail = f"{state}, {voltage / 10:.1f} V; present tick {tick:4d} ({angle:+.3f} rad)"
         if differences:
             matches = False
-            print(f"  {name} (servo ID {motor_id}): MISMATCH {'; '.join(differences)}; {position}")
+            print(f"  {name} (servo ID {motor_id}): MISMATCH {'; '.join(differences)}; {tail}")
         else:
             print(
                 f"  {name} (servo ID {motor_id}): OK homing offset {actual['homing_offset']}, "
-                f"EEPROM {actual['range_min']}..{actual['range_max']}; {position}"
+                f"EEPROM {actual['range_min']}..{actual['range_max']}; {tail}"
             )
     print("The servos hold the record." if matches else "The servos do NOT hold the record.")
-    return 0 if matches else 1
+    if alarms:
+        print(f"ALARM on {', '.join(alarms)}: the calibrator refuses to write until every status is 0.")
+    return 0 if matches and not alarms else 1
 
 
 def main() -> int:
@@ -212,7 +334,8 @@ def main() -> int:
     parser.add_argument(
         "--check",
         action="store_true",
-        help="Write nothing: compare the servos' stored calibration with the record, exit 0 if they match",
+        help="Write nothing: compare the servos' stored calibration with the record and show alarms; "
+        "exit 0 if all match, 1 on a mismatch or an alarm, 3 if the arm could not be checked",
     )
     args = parser.parse_args()
     if args.check and args.joint:
@@ -239,20 +362,47 @@ def main() -> int:
 
     from lerobot.motors import MotorCalibration
 
-    bus = connect_elbo(args.port)
-    updates = {}
-    measurements = {}
-    previous = {}
-    committed = False
+    bus, health = connect_elbo(args.port)
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    before_path = directory / f"{args.robot_id}.{stamp}.servo-before.json"
+    try:
+        check_status({name: status for name, (status, _) in health.items()})
+        stored = bus.read_calibration()
+        torque = bus.sync_read("Torque_Enable", normalize=False, num_retry=3)
+        lock = bus.sync_read("Lock", normalize=False, num_retry=3)
+        if before_path.exists():
+            raise FileExistsError(before_path)
+        atomic_write(before_path, json.dumps({
+            "schema": BEFORE_SCHEMA,
+            "robot_id": args.robot_id,
+            "read_at": stamp,
+            "motors": {
+                name: {**_calibration_fields(stored[name]), "torque_enable": int(torque[name]), "lock": int(lock[name])}
+                for name in MOTOR_IDS
+            },
+        }, indent=4) + "\n")
+    except BaseException:
+        bus.disconnect(disable_torque=False)  # nothing written yet: leave the arm as it was
+        raise
+    print(f"Servo values before this run saved in {before_path}")
+
+    previous = {name: _values(stored[name]) for name in selected}
+    touched: dict[str, tuple[int, int, int]] = {}  # the last values written to each motor, in order of first write
+
+    def write(name: str, values: tuple[int, int, int]) -> None:
+        touched[name] = values  # before the write: a write that fails halfway still counts
+        bus.write_calibration(
+            {name: MotorCalibration(id=MOTOR_IDS[name], drive_mode=0, homing_offset=values[0],
+                                    range_min=values[1], range_max=values[2])},
+            cache=False,
+        )
+
+    updates, measurements, record = {}, {}, None
+    committed, exit_code = False, 1
     try:
         bus.disable_torque()
-        stored = bus.read_calibration()
-        previous = {name: stored[name] for name in selected}
         for name in selected:
-            bus.write_calibration(
-                {name: MotorCalibration(id=MOTOR_IDS[name], drive_mode=0, homing_offset=0, range_min=0, range_max=4095)},
-                cache=False,
-            )
+            write(name, RESET_VALUES)
             while True:
                 measurement = _measure(bus, name, args.zero_method)
                 try:
@@ -274,46 +424,63 @@ def main() -> int:
             _print_result(name, updates[name])
         if input("Type WRITE_CALIBRATION to store it in EEPROM and config files: ").strip() != "WRITE_CALIBRATION":
             print("Cancelled. Restoring the previous EEPROM calibration.")
-            return 2
+            exit_code = 2
+        else:
+            check_status({name: status for name, (status, _) in read_health(bus).items()})
+            new = {name: tuple(record[name][key] for key, _ in REGISTERS) for name in selected}
+            for name in selected:
+                write(name, new[name])
+            readback = bus.read_calibration()
+            for name in selected:
+                if _values(readback[name]) != new[name]:
+                    raise RuntimeError(f"{name} EEPROM readback differs: {_calibration_fields(readback[name])}")
+            committed, exit_code = True, 0
+    except KeyboardInterrupt:
+        print("\nInterrupted.")
+        exit_code = 130
+    except CalibrationError as error:
+        print(f"ERROR: {error}", file=sys.stderr)
+    except Exception:  # noqa: BLE001 - reported, then the previous calibration is restored
+        traceback.print_exc()
 
-        new = {
-            name: MotorCalibration(
-                id=record[name]["id"],
-                drive_mode=0,
-                homing_offset=record[name]["homing_offset"],
-                range_min=record[name]["range_min"],
-                range_max=record[name]["range_max"],
-            )
-            for name in selected
-        }
-        bus.write_calibration(new, cache=False)
-        readback = bus.read_calibration()
-        for name, expected in new.items():
-            if _calibration_fields(readback[name]) != _calibration_fields(expected):
-                raise RuntimeError(f"{name} EEPROM readback differs: {_calibration_fields(readback[name])}")
-        committed = True
-    finally:
+    outcome = []
+    if not committed:
         try:
-            if not committed and previous:
-                bus.write_calibration(previous, cache=False)
-        finally:
-            bus.disconnect(disable_torque=True)
+            outcome = restore(bus, previous, touched, before_path)
+        except KeyboardInterrupt:
+            outcome = [
+                f"RESTORE INTERRUPTED: run `--check` to see what each joint holds; joints written in this run: "
+                f"{', '.join(touched) or 'none'}; their previous values are saved in {before_path}."
+            ]
+    torque_error = None
+    try:
+        bus.disconnect(disable_torque=True)
+    except Exception as error:  # noqa: BLE001 - reported after the files are safe
+        torque_error = error
 
-    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    directory.mkdir(parents=True, exist_ok=True)
-    archive_existing(json_path, stamp)
-    atomic_write(json_path, json.dumps({"schema": SCHEMA, "robot_id": args.robot_id, "motors": record}, indent=4) + "\n")
-    atomic_write(
-        directory / f"{args.robot_id}.{stamp}.stops.json",
-        json.dumps({"zero_method": args.zero_method, "raw_unwrapped_ticks": measurements}, indent=4) + "\n",
-    )
-    state_path, control_path, limits_path = write_ros_files(directory, args.robot_id, record)
-    print(f"Calibration record:       {json_path}")
-    print(f"ROS state-only mapping:   {state_path}")
-    print(f"ROS motion configuration: {control_path}")
-    print(f"Calibrated URDF limits:   {limits_path}")
-    print("Next: run `pixi run real-rviz` and check every joint direction by hand.")
-    return 0
+    if committed:
+        directory.mkdir(parents=True, exist_ok=True)
+        archive_existing(json_path, stamp)
+        atomic_write(json_path, json.dumps({"schema": SCHEMA, "robot_id": args.robot_id, "motors": record}, indent=4) + "\n")
+        atomic_write(
+            directory / f"{args.robot_id}.{stamp}.stops.json",
+            json.dumps({"zero_method": args.zero_method, "raw_unwrapped_ticks": measurements}, indent=4) + "\n",
+        )
+        state_path, control_path, limits_path = write_ros_files(directory, args.robot_id, record)
+        print(f"Calibration record:       {json_path}")
+        print(f"ROS state-only mapping:   {state_path}")
+        print(f"ROS motion configuration: {control_path}")
+        print(f"Calibrated URDF limits:   {limits_path}")
+        print(f"Servo values before:      {before_path}")
+        print("Next: run `pixi run real-rviz` and check every joint direction by hand.")
+    for line in outcome:
+        print(line)
+    if torque_error is not None:
+        print(f"WARNING: turning the torque off at the end failed: {' '.join(str(torque_error).split())}")
+        print("The motors may still hold torque: support the arm and switch its power off.")
+        if committed:
+            exit_code = 1
+    return exit_code
 
 
 if __name__ == "__main__":

@@ -261,6 +261,54 @@ def check_bus_ids(found: Iterable[int]) -> None:
         raise CalibrationError(f"missing motor IDs: {', '.join(map(str, missing))}")
 
 
+# Alarm bits of the STS3215 Status register (address 65). The names are those Feetech's SDK
+# (feetech-servo-sdk 1.0.0, scservo_sdk/protocol_packet_handler.py, ERRBIT_*) gives the same
+# bits of a status packet's error byte; other bits are reported by number.
+STATUS_BITS = {0: "input voltage", 1: "angle sensor", 2: "overheat", 3: "overcurrent", 5: "overload"}
+
+
+def describe_status(status: int) -> str:
+    """Name the alarm bits set in a Status value, for example 'input voltage, overload'."""
+    return ", ".join(STATUS_BITS.get(bit, f"bit {bit}") for bit in range(8) if status >> bit & 1)
+
+
+def check_status(statuses: dict[str, int]) -> None:
+    """Refuse to write while any motor reports an alarm."""
+    alarms = [
+        f"{name} (servo ID {MOTOR_IDS[name]}): status 0x{status:02x} ({describe_status(status)})"
+        for name, status in statuses.items()
+        if status
+    ]
+    if alarms:
+        raise CalibrationError(
+            "motor alarm, nothing written: " + "; ".join(alarms) + ". Check the supply voltage and the wiring, "
+            "let hot motors cool down, and run `--check` until every status is 0."
+        )
+
+
+def parse_ping_replies(data: bytes) -> dict[int, int]:
+    """IDs and status bytes of the answers to a broadcast ping (6-byte Feetech status packets).
+
+    Anything that is not a clean sequence of such packets is refused: two servos with one
+    ID, or a device that is not a Feetech servo, garble the answers.
+    """
+    found: dict[int, int] = {}
+    index = 0
+    while index < len(data):
+        packet = data[index : index + 6]
+        if len(packet) < 6 or packet[:2] != b"\xff\xff" or packet[3] != 2 or packet[5] != (~sum(packet[2:5]) & 0xFF):
+            raise CalibrationError(
+                f"garbled answer to the broadcast ping at byte {index}: {data[index:index + 12].hex(' ')}. "
+                "Two motors may share an ID, or another device is on the bus."
+            )
+        motor_id, status = packet[2], packet[4]
+        if motor_id in found:
+            raise CalibrationError(f"motor ID {motor_id} answered twice: two motors may share that ID")
+        found[motor_id] = status
+        index += 6
+    return found
+
+
 def _load_section(path: str, section: str) -> dict:
     try:
         data = yaml.safe_load(Path(path).read_text())
