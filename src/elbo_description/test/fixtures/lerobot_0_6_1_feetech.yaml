@@ -1,0 +1,157 @@
+# What LeRobot 0.6.1's FeetechMotorsBus put on the wire for the calibrator's bus calls.
+#
+# Produced on 2026-12-20, before the move to LeRobot 0.7.1, with elbo's pixi environment
+# (lerobot 0.6.1 with the feetech extra, feetech-servo-sdk, pixi.lock of commit af5bc5f):
+# feetech_sim.record_bus_behaviour(FeetechMotorsBus, Motor, MotorNormMode, MotorCalibration)
+# ran against feetech_sim.FeetechChain, seven simulated STS3215 servos (ids 1 to 7) behind a
+# pseudo-terminal, and its result was dumped here with yaml.safe_dump. No real port was opened.
+#
+# Writes are [servo id, register, raw value of the register as stored, little-endian].
+# Register contents in read_calibration are raw [Homing_Offset, Min_Position_Limit,
+# Max_Position_Limit]. test_calibration.py replays the same calls on the installed
+# LeRobot and requires the same table. Every value here is invented.
+lerobot_version: 0.6.1
+connect_writes: []
+disable_torque_writes:
+- [1, Torque_Enable, 0]
+- [1, Lock, 0]
+- [2, Torque_Enable, 0]
+- [2, Lock, 0]
+- [3, Torque_Enable, 0]
+- [3, Lock, 0]
+- [4, Torque_Enable, 0]
+- [4, Lock, 0]
+- [5, Torque_Enable, 0]
+- [5, Lock, 0]
+- [6, Torque_Enable, 0]
+- [6, Lock, 0]
+- [7, Torque_Enable, 0]
+- [7, Lock, 0]
+write_calibration:
+- motor: joint_1
+  calibration: {id: 1, drive_mode: 0, homing_offset: 0, range_min: 0, range_max: 4095}
+  writes:
+  - [1, Homing_Offset, 0]
+  - [1, Min_Position_Limit, 0]
+  - [1, Max_Position_Limit, 4095]
+- motor: joint_2
+  calibration: {id: 2, drive_mode: 0, homing_offset: 1000, range_min: 34, range_max: 4061}
+  writes:
+  - [2, Homing_Offset, 1000]
+  - [2, Min_Position_Limit, 34]
+  - [2, Max_Position_Limit, 4061]
+- motor: joint_3
+  calibration: {id: 3, drive_mode: 0, homing_offset: -1000, range_min: 100, range_max: 3900}
+  writes:
+  - [3, Homing_Offset, 3048]
+  - [3, Min_Position_Limit, 100]
+  - [3, Max_Position_Limit, 3900]
+- motor: joint_4
+  calibration: {id: 4, drive_mode: 0, homing_offset: 2047, range_min: 0, range_max: 4095}
+  writes:
+  - [4, Homing_Offset, 2047]
+  - [4, Min_Position_Limit, 0]
+  - [4, Max_Position_Limit, 4095]
+- motor: joint_5
+  calibration: {id: 5, drive_mode: 0, homing_offset: -2047, range_min: 1, range_max: 4094}
+  writes:
+  - [5, Homing_Offset, 4095]
+  - [5, Min_Position_Limit, 1]
+  - [5, Max_Position_Limit, 4094]
+- motor: joint_6
+  calibration: {id: 6, drive_mode: 0, homing_offset: 1, range_min: 2000, range_max: 2100}
+  writes:
+  - [6, Homing_Offset, 1]
+  - [6, Min_Position_Limit, 2000]
+  - [6, Max_Position_Limit, 2100]
+- motor: gripper
+  calibration: {id: 7, drive_mode: 0, homing_offset: -1, range_min: 1500, range_max: 3200}
+  writes:
+  - [7, Homing_Offset, 2049]
+  - [7, Min_Position_Limit, 1500]
+  - [7, Max_Position_Limit, 3200]
+write_calibration_all_motors_writes:
+- [1, Homing_Offset, 0]
+- [1, Min_Position_Limit, 0]
+- [1, Max_Position_Limit, 4095]
+- [2, Homing_Offset, 1000]
+- [2, Min_Position_Limit, 34]
+- [2, Max_Position_Limit, 4061]
+- [3, Homing_Offset, 3048]
+- [3, Min_Position_Limit, 100]
+- [3, Max_Position_Limit, 3900]
+- [4, Homing_Offset, 2047]
+- [4, Min_Position_Limit, 0]
+- [4, Max_Position_Limit, 4095]
+- [5, Homing_Offset, 4095]
+- [5, Min_Position_Limit, 1]
+- [5, Max_Position_Limit, 4094]
+- [6, Homing_Offset, 1]
+- [6, Min_Position_Limit, 2000]
+- [6, Max_Position_Limit, 2100]
+- [7, Homing_Offset, 2049]
+- [7, Min_Position_Limit, 1500]
+- [7, Max_Position_Limit, 3200]
+read_calibration:
+- registers:
+    joint_1: [0, 0, 4095]
+    joint_2: [1000, 34, 4061]
+    joint_3: [3048, 100, 3900]
+    joint_4: [2047, 0, 4095]
+    joint_5: [4095, 1, 4094]
+    joint_6: [1, 2000, 2100]
+    gripper: [2049, 1500, 3200]
+  result:
+    joint_1: {id: 1, drive_mode: 0, homing_offset: 0, range_min: 0, range_max: 4095}
+    joint_2: {id: 2, drive_mode: 0, homing_offset: 1000, range_min: 34, range_max: 4061}
+    joint_3: {id: 3, drive_mode: 0, homing_offset: -1000, range_min: 100, range_max: 3900}
+    joint_4: {id: 4, drive_mode: 0, homing_offset: 2047, range_min: 0, range_max: 4095}
+    joint_5: {id: 5, drive_mode: 0, homing_offset: -2047, range_min: 1, range_max: 4094}
+    joint_6: {id: 6, drive_mode: 0, homing_offset: 1, range_min: 2000, range_max: 2100}
+    gripper: {id: 7, drive_mode: 0, homing_offset: -1, range_min: 1500, range_max: 3200}
+  writes: []
+- registers:
+    joint_1: [2048, 0, 4095]
+    joint_2: [4101, 0, 4095]
+    joint_3: [63493, 0, 4095]
+    joint_4: [0, 4095, 0]
+    joint_5: [0, 0, 65535]
+    joint_6: [0, 0, 4095]
+    gripper: [0, 0, 4095]
+  result:
+    joint_1: {id: 1, drive_mode: 0, homing_offset: 0, range_min: 0, range_max: 4095}
+    joint_2: {id: 2, drive_mode: 0, homing_offset: 5, range_min: 0, range_max: 4095}
+    joint_3: {id: 3, drive_mode: 0, homing_offset: -5, range_min: 0, range_max: 4095}
+    joint_4: {id: 4, drive_mode: 0, homing_offset: 0, range_min: 4095, range_max: 0}
+    joint_5: {id: 5, drive_mode: 0, homing_offset: 0, range_min: 0, range_max: 65535}
+    joint_6: {id: 6, drive_mode: 0, homing_offset: 0, range_min: 0, range_max: 4095}
+    gripper: {id: 7, drive_mode: 0, homing_offset: 0, range_min: 0, range_max: 4095}
+  writes: []
+read_present_position:
+- {raw: 0, result: 0}
+- {raw: 1, result: 1}
+- {raw: 2047, result: 2047}
+- {raw: 2048, result: 2048}
+- {raw: 4095, result: 4095}
+- {raw: 32769, result: -1}
+- {raw: 32773, result: -5}
+- {raw: 36863, result: -4095}
+- {raw: 32768, result: 0}
+read_writes: []
+disconnect_false_writes: []
+disconnect_true_writes:
+- [1, Torque_Enable, 0]
+- [1, Lock, 0]
+- [2, Torque_Enable, 0]
+- [2, Lock, 0]
+- [3, Torque_Enable, 0]
+- [3, Lock, 0]
+- [4, Torque_Enable, 0]
+- [4, Lock, 0]
+- [5, Torque_Enable, 0]
+- [5, Lock, 0]
+- [6, Torque_Enable, 0]
+- [6, Lock, 0]
+- [7, Torque_Enable, 0]
+- [7, Lock, 0]
+
