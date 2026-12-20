@@ -214,6 +214,14 @@ def _read_back(bus, names) -> dict[str, tuple[int, int, int] | None]:
     return held
 
 
+def _lock_closed(bus, name) -> bool:
+    """True unless the motor answers that its memory lock is open: with it closed, writes miss stored memory."""
+    try:
+        return bus.read("Lock", name, normalize=False, num_retry=3) != 0
+    except Exception:  # noqa: BLE001 - unknown counts as closed
+        return True
+
+
 def restore(bus, previous: dict, touched: dict, before_path: Path) -> list[str]:
     """Write the previous calibration back, touched motors only, read every motor back, and say how it went.
 
@@ -238,7 +246,8 @@ def restore(bus, previous: dict, touched: dict, before_path: Path) -> list[str]:
 
     failed = [name for name in previous if held[name] is not None and held[name] != previous[name]]
     silent = [name for name in previous if held[name] is None]
-    if not failed and not silent:
+    locked = [name for name in touched if name not in failed + silent and _lock_closed(bus, name)]
+    if not failed and not silent and not locked:
         return [
             f"Previous calibration restored and verified on {', '.join(touched)}. "
             f"The servos' values from before this run are saved in {before_path}."
@@ -251,12 +260,17 @@ def restore(bus, previous: dict, touched: dict, before_path: Path) -> list[str]:
         ))
     if all(held[name] is None for name in previous):
         lines.append("RESTORE NOT VERIFIED: the bus did not answer, so nothing could be read back.")
-    if verified := [name for name in touched if name not in failed and name not in silent]:
+    if verified := [name for name in touched if name not in failed + silent + locked]:
         lines.append(f"Previous calibration restored and verified on {', '.join(verified)}.")
     for name in failed:
         lines.append(
             f"RESTORE FAILED: {name} holds {_describe(held[name])}, should hold {_describe(previous[name])}, "
             f"saved in {before_path}; " + rerun.format(name=name) + "."
+        )
+    for name in locked:
+        lines.append(
+            f"RESTORE NOT VERIFIED: {name} memory lock closed, values may not survive a power cycle; "
+            f"its previous values are saved in {before_path}; " + rerun.format(name=name) + "."
         )
     for name in silent:
         if name in touched:
@@ -433,7 +447,7 @@ def main() -> int:
         else:
             check_status(
                 {name: status for name, (status, _) in read_health(bus).items()},
-                "not committed, the previous calibration is restored",
+                "not committed, the previous calibration will be restored",
             )
             bus.disable_torque(list(selected), num_retry=3)  # reopens the memory lock if a servo rebooted
             new = {name: tuple(record[name][key] for key, _ in REGISTERS) for name in selected}
@@ -443,6 +457,11 @@ def main() -> int:
             for name in selected:
                 if _values(readback[name]) != new[name]:
                     raise RuntimeError(f"{name} EEPROM readback differs: {_calibration_fields(readback[name])}")
+            if locked := [name for name in selected if _lock_closed(bus, name)]:
+                raise CalibrationError(
+                    f"memory lock closed on {', '.join(locked)} (did a servo reboot?): the new values may not "
+                    "survive a power cycle, so they are not committed"
+                )
             committed, exit_code = True, 0
     except KeyboardInterrupt:
         print("\nInterrupted.")
@@ -453,7 +472,8 @@ def main() -> int:
         traceback.print_exc()
 
     if not committed:
-        print("Restoring the previous calibration…", flush=True)
+        if touched:
+            print("Restoring the previous calibration…", flush=True)
         try:
             outcome = restore(bus, previous, touched, before_path)
         except (KeyboardInterrupt, Exception) as error:  # noqa: BLE001 - the torque still goes off below

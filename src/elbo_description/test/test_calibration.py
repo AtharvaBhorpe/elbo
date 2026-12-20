@@ -384,6 +384,19 @@ def test_nothing_reaches_the_bus_before_write_eeprom(arm, run, tmp_path):
     assert run.prompts[0][1] == 0  # no packet at all had been sent when the question was asked
 
 
+def test_a_run_stopped_before_any_write_does_not_say_it_is_restoring(arm, run, monkeypatch, capsys):
+    from lerobot.motors import SerialMotorsBus
+
+    def first_torque_off_interrupted(self, motors=None, num_retry=0):
+        if num_retry == 0:
+            raise KeyboardInterrupt
+
+    monkeypatch.setattr(SerialMotorsBus, "disable_torque", first_torque_off_interrupted)
+    assert run(arm, ["WRITE_EEPROM"]) == 130
+    out = capsys.readouterr().out
+    assert "No calibration register was written" in out and "Restoring" not in out
+
+
 def _mute_reads(motor_id):
     def setup(sim):
         sim.servos[motor_id].answers_reads = False
@@ -453,6 +466,7 @@ def test_an_alarm_before_the_final_write_stops_it_and_restores(arm, run, tmp_pat
     captured = capsys.readouterr()
     assert "joint_4" in captured.err and "overcurrent" in captured.err
     assert "nothing written" not in captured.err and "power off and on" in captured.err
+    assert "will be restored" in captured.err
     _assert_restored(arm, tmp_path, captured.out)
 
 
@@ -582,6 +596,43 @@ def test_an_error_in_the_restore_still_gives_an_outcome_and_turns_the_torque_off
     assert run(arm, ["WRITE_EEPROM", *ACCEPT_ALL, "no"]) == 4
     assert "RESTORE INTERRUPTED (restore broke (simulated))" in capsys.readouterr().out
     assert arm.packets()[-1] == ["WRITE", 7, 55, 0]  # disconnect(disable_torque=True) ran
+
+
+def test_a_lock_left_closed_by_a_failed_torque_off_is_not_reported_as_restored(arm, run, monkeypatch, capsys):
+    from lerobot.motors import SerialMotorsBus
+
+    def unlock_misses(self, motors=None, num_retry=0):
+        raise ConnectionError("no answer to the torque write (simulated)")
+
+    def reboot_then_miss_unlocks(sim):
+        sim.servos[2].reboot()
+        monkeypatch.setattr(SerialMotorsBus, "disable_torque", unlock_misses)  # commit and restore unlocks miss
+
+    assert run(arm, FULL_RUN, on_sweep={"gripper": reboot_then_miss_unlocks}) == 4
+    out = capsys.readouterr().out
+    assert "RESTORE NOT VERIFIED: joint_2 memory lock closed" in out
+    assert "joint_2" not in out.split("restored and verified on ")[1].split(".")[0]
+    stored, working = _stored_registers(arm)["joint_2"], _registers(arm)["joint_2"]
+    assert working == _raw(STORED)["joint_2"] != stored  # the hazard: readback fine, gone after a power cycle
+
+
+def test_a_reboot_between_the_unlock_and_the_commit_writes_is_not_committed(arm, run, tmp_path, monkeypatch, capsys):
+    from lerobot.motors import SerialMotorsBus
+
+    real = SerialMotorsBus.disable_torque
+    rebooted = []
+
+    def reboot_after_the_commit_unlock(self, motors=None, num_retry=0):
+        real(self, motors, num_retry)
+        if num_retry == 3 and not rebooted:
+            rebooted.append(arm.servos[2].reboot())
+
+    monkeypatch.setattr(SerialMotorsBus, "disable_torque", reboot_after_the_commit_unlock)
+    assert run(arm, FULL_RUN) == 1
+    captured = capsys.readouterr()
+    assert "memory lock closed on joint_2" in captured.err
+    _assert_restored(arm, tmp_path, captured.out)
+    assert _stored_registers(arm) == _raw(STORED)
 
 
 def test_the_torque_warning_survives_a_failure_to_write_the_files(arm, run, monkeypatch, capsys):
