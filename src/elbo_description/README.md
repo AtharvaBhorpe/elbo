@@ -124,6 +124,10 @@ next to the record. It names that file at the end of every run.
 - `RESTORE NOT VERIFIED: <joint> did not answer` means the script could not read that joint back.
   A joint the run had written to may hold homing offset 0 and EEPROM limits 0..4095 (the values used while it is measured),
   or its new values if the final write had started.
+- `RESTORE INTERRUPTED` means the restore stopped partway; `--check` tells what each joint holds.
+
+A run that ends with `RESTORE FAILED`, `RESTORE NOT VERIFIED` or `RESTORE INTERRUPTED` exits with code 4,
+whatever stopped the run. Code 2 still means a cancelled run that left the servos as they were.
 
 After a failure, fix the cause (cable, power supply), then run `--check` (below) before anything else.
 Recalibrate the joints it reports with `--joint`, or run a full calibration if there is no record yet.

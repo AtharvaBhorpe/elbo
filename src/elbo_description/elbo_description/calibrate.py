@@ -62,6 +62,7 @@ CALIBRATION_FIELDS = ("id", "drive_mode", "homing_offset", "range_min", "range_m
 REGISTERS = (("homing_offset", "Homing_Offset"), ("range_min", "Min_Position_Limit"), ("range_max", "Max_Position_Limit"))
 RESET_VALUES = (0, 0, 4095)  # homing offset, range_min, range_max while a joint is measured
 CHECK_COULD_NOT = 3
+RESTORE_NOT_VERIFIED = 4  # the run ended without a verified restore: run `--check`
 # A Feetech protocol-0 PING to the broadcast id: FF FF, id FE, length 2, instruction 1, checksum.
 BROADCAST_PING = bytes([0xFF, 0xFF, 0xFE, 0x02, 0x01, 0xFE])
 
@@ -222,6 +223,10 @@ def restore(bus, previous: dict, touched: dict, before_path: Path) -> list[str]:
     """
     if not touched:
         return [f"No calibration register was written; the servos keep the values saved in {before_path}."]
+    try:  # also reopens the memory lock, closed again on a servo that rebooted during the run
+        bus.disable_torque(list(touched), num_retry=3)
+    except Exception:  # noqa: BLE001 - the writes and the readback below still say what each joint holds
+        pass
     unanswered = {}
     for name in touched:
         for index, (_, register) in enumerate(REGISTERS):
@@ -423,10 +428,14 @@ def main() -> int:
         for name in selected:
             _print_result(name, updates[name])
         if input("Type WRITE_CALIBRATION to store it in EEPROM and config files: ").strip() != "WRITE_CALIBRATION":
-            print("Cancelled. Restoring the previous EEPROM calibration.")
+            print("Cancelled.")
             exit_code = 2
         else:
-            check_status({name: status for name, (status, _) in read_health(bus).items()})
+            check_status(
+                {name: status for name, (status, _) in read_health(bus).items()},
+                "not committed, the previous calibration is restored",
+            )
+            bus.disable_torque(list(selected), num_retry=3)  # reopens the memory lock if a servo rebooted
             new = {name: tuple(record[name][key] for key, _ in REGISTERS) for name in selected}
             for name in selected:
                 write(name, new[name])
@@ -443,43 +452,48 @@ def main() -> int:
     except Exception:  # noqa: BLE001 - reported, then the previous calibration is restored
         traceback.print_exc()
 
-    outcome = []
     if not committed:
+        print("Restoring the previous calibration…", flush=True)
         try:
             outcome = restore(bus, previous, touched, before_path)
-        except KeyboardInterrupt:
+        except (KeyboardInterrupt, Exception) as error:  # noqa: BLE001 - the torque still goes off below
+            detail = f" ({error})" if isinstance(error, Exception) else ""
             outcome = [
-                f"RESTORE INTERRUPTED: run `--check` to see what each joint holds; joints written in this run: "
-                f"{', '.join(touched) or 'none'}; their previous values are saved in {before_path}."
+                f"RESTORE INTERRUPTED{detail}: run `--check` to see what each joint holds; joints written in this "
+                f"run: {', '.join(touched) or 'none'}; their previous values are saved in {before_path}."
             ]
+        for line in outcome:
+            print(line, flush=True)
+        if any(line.startswith("RESTORE ") for line in outcome):
+            exit_code = RESTORE_NOT_VERIFIED
     torque_error = None
     try:
         bus.disconnect(disable_torque=True)
     except Exception as error:  # noqa: BLE001 - reported after the files are safe
         torque_error = error
 
-    if committed:
-        directory.mkdir(parents=True, exist_ok=True)
-        archive_existing(json_path, stamp)
-        atomic_write(json_path, json.dumps({"schema": SCHEMA, "robot_id": args.robot_id, "motors": record}, indent=4) + "\n")
-        atomic_write(
-            directory / f"{args.robot_id}.{stamp}.stops.json",
-            json.dumps({"zero_method": args.zero_method, "raw_unwrapped_ticks": measurements}, indent=4) + "\n",
-        )
-        state_path, control_path, limits_path = write_ros_files(directory, args.robot_id, record)
-        print(f"Calibration record:       {json_path}")
-        print(f"ROS state-only mapping:   {state_path}")
-        print(f"ROS motion configuration: {control_path}")
-        print(f"Calibrated URDF limits:   {limits_path}")
-        print(f"Servo values before:      {before_path}")
-        print("Next: run `pixi run real-rviz` and check every joint direction by hand.")
-    for line in outcome:
-        print(line)
-    if torque_error is not None:
-        print(f"WARNING: turning the torque off at the end failed: {' '.join(str(torque_error).split())}")
-        print("The motors may still hold torque: support the arm and switch its power off.")
+    try:
         if committed:
-            exit_code = 1
+            directory.mkdir(parents=True, exist_ok=True)
+            archive_existing(json_path, stamp)
+            atomic_write(json_path, json.dumps({"schema": SCHEMA, "robot_id": args.robot_id, "motors": record}, indent=4) + "\n")
+            atomic_write(
+                directory / f"{args.robot_id}.{stamp}.stops.json",
+                json.dumps({"zero_method": args.zero_method, "raw_unwrapped_ticks": measurements}, indent=4) + "\n",
+            )
+            state_path, control_path, limits_path = write_ros_files(directory, args.robot_id, record)
+            print(f"Calibration record:       {json_path}")
+            print(f"ROS state-only mapping:   {state_path}")
+            print(f"ROS motion configuration: {control_path}")
+            print(f"Calibrated URDF limits:   {limits_path}")
+            print(f"Servo values before:      {before_path}")
+            print("Next: run `pixi run real-rviz` and check every joint direction by hand.")
+    finally:  # printed even if writing the files failed
+        if torque_error is not None:
+            print(f"WARNING: turning the torque off at the end failed: {' '.join(str(torque_error).split())}")
+            print("The motors may still hold torque: support the arm and switch its power off.")
+            if committed:
+                exit_code = 1
     return exit_code
 
 

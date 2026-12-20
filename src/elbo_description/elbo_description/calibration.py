@@ -272,7 +272,7 @@ def describe_status(status: int) -> str:
     return ", ".join(STATUS_BITS.get(bit, f"bit {bit}") for bit in range(8) if status >> bit & 1)
 
 
-def check_status(statuses: dict[str, int]) -> None:
+def check_status(statuses: dict[str, int], context: str = "nothing written") -> None:
     """Refuse to write while any motor reports an alarm."""
     alarms = [
         f"{name} (servo ID {MOTOR_IDS[name]}): status 0x{status:02x} ({describe_status(status)})"
@@ -281,8 +281,9 @@ def check_status(statuses: dict[str, int]) -> None:
     ]
     if alarms:
         raise CalibrationError(
-            "motor alarm, nothing written: " + "; ".join(alarms) + ". Check the supply voltage and the wiring, "
-            "let hot motors cool down, and run `--check` until every status is 0."
+            f"motor alarm, {context}: " + "; ".join(alarms) + ". Check the supply voltage and the wiring, "
+            "let hot motors cool down, and run `--check` until every status is 0; if a bit stays set, "
+            "switch the arm's power off and on."
         )
 
 

@@ -33,6 +33,7 @@ INSTRUCTION_NAMES = {
 READ_ONLY_INSTRUCTIONS = {"PING", "READ", "SYNC_READ"}
 BROADCAST = 0xFE
 STS3215_MODEL = 777
+STORED_END = 40  # addresses 0..39 are kept across a power cycle (EEPROM); 40 and up are working memory
 
 # Register addresses of the STS3215 (Feetech STS/SMS memory table), little-endian words.
 REGISTERS = {
@@ -65,6 +66,7 @@ def _checksum(body) -> int:
 class Servo:
     def __init__(self, motor_id: int, model: int = STS3215_MODEL, firmware: tuple[int, int] = (3, 10)):
         self.memory = bytearray(256)
+        self.stored = bytearray(STORED_END)  # what comes back after a power cycle
         self.ignored: set[str] = set()  # registers whose writes are acknowledged but not stored
         self.answers_reads = True  # False: answers pings, never a read
         self.dead = False  # False: answers nothing at all
@@ -89,8 +91,16 @@ class Servo:
         return int.from_bytes(self.memory[address : address + size], "little")
 
     def set(self, name: str, raw: int) -> None:
+        """Set a register as if it had always held ``raw``: stored memory too."""
         address, size = REGISTERS[name]
         self.memory[address : address + size] = raw.to_bytes(size, "little")
+        if address < STORED_END:
+            self.stored[address : address + size] = raw.to_bytes(size, "little")
+
+    def reboot(self) -> None:
+        """A power cycle or brown-out: stored values come back and the lock closes again."""
+        self.memory[:STORED_END] = self.stored
+        self.memory[REGISTERS["Lock"][0]] = 1
 
     def alarm(self, bits: int) -> None:
         """Report ``bits`` in the Status register and in the status byte of every answer."""
@@ -234,6 +244,8 @@ class FeetechChain:
         names = {address_: name for name, (address_, _) in REGISTERS.items()}
         if names.get(address) not in servo.ignored:
             servo.memory[address : address + len(data)] = data
+            if address < STORED_END and servo.get("Lock") == 0:  # Lock=1: working memory only
+                servo.stored[address : address + len(data)] = data[: STORED_END - address]
 
 
 @contextmanager

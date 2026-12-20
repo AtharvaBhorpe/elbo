@@ -217,6 +217,8 @@ def test_alarm_bits_are_named_and_refused():
     cc.check_status({name: 0 for name in cc.MOTOR_IDS})
     with pytest.raises(cc.CalibrationError, match=r"joint_3 \(servo ID 3\): status 0x05 \(input voltage, overheat\)"):
         cc.check_status({**{name: 0 for name in cc.MOTOR_IDS}, "joint_3": 0x05})
+    with pytest.raises(cc.CalibrationError, match="power off and on"):
+        cc.check_status({**{name: 0 for name in cc.MOTOR_IDS}, "joint_3": 0x05})
 
 
 # The calibrator against the installed LeRobot and simulated servos ----------------
@@ -242,6 +244,12 @@ def _store(sim, calibration):
         servo.set("Homing_Offset", _sign_magnitude(offset))
         servo.set("Min_Position_Limit", low)
         servo.set("Max_Position_Limit", high)
+
+
+def _stored_registers(sim):
+    """What each servo would come back with after a power cycle."""
+    return {name: tuple(int.from_bytes(sim.servos[motor_id].stored[a : a + 2], "little") for a in (31, 9, 11))
+            for name, motor_id in cc.MOTOR_IDS.items()}
 
 
 def _registers(sim):
@@ -444,6 +452,7 @@ def test_an_alarm_before_the_final_write_stops_it_and_restores(arm, run, tmp_pat
     assert run_result == 1
     captured = capsys.readouterr()
     assert "joint_4" in captured.err and "overcurrent" in captured.err
+    assert "nothing written" not in captured.err and "power off and on" in captured.err
     _assert_restored(arm, tmp_path, captured.out)
 
 
@@ -452,7 +461,7 @@ def test_a_dead_bus_says_which_joints_were_touched_and_where_the_old_values_are(
         sim.die()
         raise KeyboardInterrupt
 
-    assert run(arm, ["WRITE_EEPROM", "y", "y"], on_sweep={"joint_3": die_then_ctrl_c}) == 130
+    assert run(arm, ["WRITE_EEPROM", "y", "y"], on_sweep={"joint_3": die_then_ctrl_c}) == 4
     out = capsys.readouterr().out
     before = _before_file(tmp_path)
     assert "RESTORE NOT VERIFIED" in out and "the bus did not answer" in out and before.name in out
@@ -469,7 +478,7 @@ def test_one_dead_servo_does_not_stop_the_restore_of_the_others(arm, run, tmp_pa
         sim.servos[2].dead = True
         raise KeyboardInterrupt
 
-    assert run(arm, ["WRITE_EEPROM", "y", "y"], on_sweep={"joint_3": servo_2_dies}) == 130
+    assert run(arm, ["WRITE_EEPROM", "y", "y"], on_sweep={"joint_3": servo_2_dies}) == 4
     out = capsys.readouterr().out
     assert _registers(arm) == {**_raw(STORED), "joint_2": RESET}
     assert "RESTORE NOT VERIFIED: joint_2" in out and "--joint joint_2" in out
@@ -481,7 +490,7 @@ def test_a_restore_that_does_not_stick_is_reported_per_joint(arm, run, tmp_path,
         sim.servos[2].ignored.add("Homing_Offset")
         raise KeyboardInterrupt
 
-    assert run(arm, ["WRITE_EEPROM", "y", "y"], on_sweep={"joint_3": servo_2_stops_storing_offsets}) == 130
+    assert run(arm, ["WRITE_EEPROM", "y", "y"], on_sweep={"joint_3": servo_2_stops_storing_offsets}) == 4
     out = capsys.readouterr().out
     assert ("RESTORE FAILED: joint_2 holds homing offset 0, EEPROM 50..4010, "
             "should hold homing offset -20, EEPROM 50..4010") in out
@@ -498,7 +507,7 @@ def test_ctrl_c_during_the_restore_still_names_the_touched_joints_and_the_file(a
 
     real = SerialMotorsBus.write
     monkeypatch.setattr(SerialMotorsBus, "write", interrupted)
-    assert run(arm, ["WRITE_EEPROM", "y", "y"], on_sweep={"joint_3": _interrupt}) == 130
+    assert run(arm, ["WRITE_EEPROM", "y", "y"], on_sweep={"joint_3": _interrupt}) == 4
     out = capsys.readouterr().out
     assert "RESTORE INTERRUPTED" in out and "joint_1, joint_2, joint_3" in out and _before_file(tmp_path).name in out
     assert all(arm.servos[motor_id].get("Torque_Enable") == 0 for motor_id in cc.MOTOR_IDS.values())
@@ -521,6 +530,78 @@ def test_files_are_written_when_the_calibration_was_committed_but_torque_off_fai
     assert (tmp_path / "elbo.control.yaml").exists()
     out = capsys.readouterr().out
     assert "torque" in out.lower() and "Failed to disable torque (simulated)" in out
+
+
+def _reboot(motor_id, then=None):
+    def act(sim):
+        sim.servos[motor_id].reboot()  # a brown-out: stored values back, memory locked again
+        if then:
+            raise then
+    return act
+
+
+def test_the_simulated_lock_keeps_stored_memory_while_it_is_closed():
+    with feetech_sim.chain([1]) as sim:
+        servo = sim.servos[1]
+        servo.memory[31:33] = b"\x05\x00"  # as a write with Lock=1 would leave it
+        servo.reboot()
+        assert servo.get("Homing_Offset") == 0 and servo.get("Lock") == 1
+
+
+def test_the_restore_reaches_stored_memory_after_a_servo_rebooted(arm, run, tmp_path, capsys):
+    assert run(arm, ["WRITE_EEPROM", "y", "y"], on_sweep={"joint_3": _reboot(2, KeyboardInterrupt)}) == 130
+    _assert_restored(arm, tmp_path, capsys.readouterr().out)
+    assert _stored_registers(arm) == _raw(STORED)
+
+
+def test_the_commit_reaches_stored_memory_after_a_servo_rebooted(arm, run, tmp_path):
+    assert run(arm, FULL_RUN, on_sweep={"gripper": _reboot(2)}) == 0
+    record = json.loads((tmp_path / "elbo.json").read_text())["motors"]
+    expected = _raw({n: (i["homing_offset"], i["range_min"], i["range_max"]) for n, i in record.items()})
+    assert _stored_registers(arm) == _registers(arm) == expected
+
+
+def test_the_restore_outcome_is_printed_before_an_interrupted_torque_off(arm, run, monkeypatch, capsys):
+    from lerobot.motors import SerialMotorsBus
+
+    def slow_torque_off(self, disable_torque=True):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(SerialMotorsBus, "disconnect", slow_torque_off)
+    with pytest.raises(KeyboardInterrupt):
+        run(arm, ["WRITE_EEPROM", *ACCEPT_ALL, "no"])
+    out = capsys.readouterr().out
+    assert out.index("Restoring the previous calibration") < out.index("restored and verified")
+
+
+def test_an_error_in_the_restore_still_gives_an_outcome_and_turns_the_torque_off(arm, run, monkeypatch, capsys):
+    def broken(*args):
+        raise RuntimeError("restore broke (simulated)")
+
+    monkeypatch.setattr(cli, "restore", broken)
+    assert run(arm, ["WRITE_EEPROM", *ACCEPT_ALL, "no"]) == 4
+    assert "RESTORE INTERRUPTED (restore broke (simulated))" in capsys.readouterr().out
+    assert arm.packets()[-1] == ["WRITE", 7, 55, 0]  # disconnect(disable_torque=True) ran
+
+
+def test_the_torque_warning_survives_a_failure_to_write_the_files(arm, run, monkeypatch, capsys):
+    from lerobot.motors import SerialMotorsBus
+
+    real = SerialMotorsBus.disable_torque
+
+    def failing_at_disconnect(self, motors=None, num_retry=0):
+        if num_retry == 5:
+            raise ConnectionError("Failed to disable torque (simulated)")
+        return real(self, motors, num_retry)
+
+    def no_disk(*args):
+        raise OSError("disk full (simulated)")
+
+    monkeypatch.setattr(SerialMotorsBus, "disable_torque", failing_at_disconnect)
+    monkeypatch.setattr(cli, "write_ros_files", no_disk)
+    with pytest.raises(OSError, match="disk full"):
+        run(arm, FULL_RUN)
+    assert "Failed to disable torque (simulated)" in capsys.readouterr().out
 
 
 def _write_record(directory, calibration, drop=()):
