@@ -1,7 +1,8 @@
 """Interactive Elbo calibration over the Feetech bus.
 
 LeRobot has no Elbo robot class, so this script drives LeRobot's generic
-FeetechMotorsBus directly. For every selected motor it:
+SerialMotorsBus directly. First it checks that exactly servo IDs 1 to 7 answer on
+the port, and touches nothing otherwise. Then, for every selected motor, it:
 
 1. resets the homing offset to 0 and opens the EEPROM position limits;
 2. samples the position while you move the joint by hand to its positive stop,
@@ -11,6 +12,9 @@ FeetechMotorsBus directly. For every selected motor it:
 
 Torque stays disabled for the whole run. If anything fails before the final
 write, the previous EEPROM calibration is restored.
+
+With --check it writes nothing: it compares the calibration stored in the servos
+with the record file, prints the present positions, and leaves torque as it was.
 """
 
 from __future__ import annotations
@@ -27,6 +31,7 @@ from pathlib import Path
 from elbo_description.calibration import (
     DEFAULT_MARGIN_TICKS,
     MOTOR_IDS,
+    RAD_PER_TICK,
     CalibrationError,
     Measurement,
     archive_existing,
@@ -40,6 +45,8 @@ from elbo_description.calibration import (
 )
 
 SCHEMA = "elbo-calibration/1"
+MODEL = "sts3215"
+CALIBRATION_FIELDS = ("id", "drive_mode", "homing_offset", "range_min", "range_max")
 
 # Positive directions in the zero pose: upper arm vertical, forearm and gripper
 # horizontal and pointing forward (+X of base_link), camera on top.
@@ -105,6 +112,85 @@ def _print_result(name: str, item: dict) -> None:
         print(f"  WARNING: {warning}")
 
 
+def scan_bus_ids(port: str, num_retry: int = 3) -> dict[int, int]:
+    """Every servo ID answering a broadcast ping on ``port``, with its model number.
+
+    LeRobot's bus has no broadcast ping of its own, so rustypot, its serial layer,
+    sends one at LeRobot's baud rate and reads the model number of each servo that
+    answered. Only reads: nothing is written to any servo.
+    """
+    import rustypot
+    from lerobot.motors import SerialMotorsBus
+
+    _, definition = rustypot.find_model(MODEL)
+    timeout = SerialMotorsBus.default_timeout / 1000
+    found: dict[int, int] = {}
+    for _ in range(1 + num_retry):  # an empty answer is tried again, as 0.6.1's broadcast_ping(num_retry=3) did
+        with rustypot.Bus(port, SerialMotorsBus.default_baudrate, timeout, {}) as raw:
+            found = raw.broadcast_scan(definition)
+        if found:
+            break
+    return found
+
+
+def connect_elbo(port: str):
+    """Connect to Elbo's seven servos after checking that no other servo is on the bus.
+
+    The ID check and LeRobot's handshake (model number and firmware of each motor) only
+    read. If either fails, the port is closed with the torque left as it was.
+    """
+    from lerobot.motors import Motor, MotorNormMode, SerialMotorsBus
+
+    check_bus_ids(scan_bus_ids(port))
+    motors = {name: Motor(motor_id, MODEL, MotorNormMode.RANGE_M100_100) for name, motor_id in MOTOR_IDS.items()}
+    bus = SerialMotorsBus(port=port, motors=motors)
+    try:
+        bus.connect()
+    except Exception:
+        bus.disconnect(disable_torque=False)  # leave an unknown arm exactly as it was
+        raise
+    return bus
+
+
+def _calibration_fields(calibration) -> dict:
+    return {key: int(getattr(calibration, key)) for key in CALIBRATION_FIELDS}
+
+
+def check(port: str, json_path: Path) -> int:
+    """Compare the servos' stored calibration with the record; write nothing."""
+    if not json_path.is_file():
+        raise FileNotFoundError(f"--check needs a calibration record: {json_path}")
+    record = json.loads(json_path.read_text())["motors"]
+    validate_record(record)
+
+    bus = connect_elbo(port)
+    try:
+        stored = bus.read_calibration()
+        present = {name: int(bus.read("Present_Position", name, normalize=False, num_retry=3)) for name in MOTOR_IDS}
+    finally:
+        bus.disconnect(disable_torque=False)  # torque stays as it was
+
+    matches = True
+    print(f"Stored servo calibration compared with {json_path}:")
+    for name, motor_id in MOTOR_IDS.items():
+        item = record[name]
+        actual = _calibration_fields(stored[name])
+        differences = [f"{key} servo {actual[key]} record {item[key]}" for key in CALIBRATION_FIELDS if actual[key] != item[key]]
+        tick = present[name] % 4096
+        angle = item["direction"] * (tick - item["center_tick"]) * RAD_PER_TICK
+        position = f"present tick {tick:4d} ({angle:+.3f} rad)"
+        if differences:
+            matches = False
+            print(f"  {name} (servo ID {motor_id}): MISMATCH {'; '.join(differences)}; {position}")
+        else:
+            print(
+                f"  {name} (servo ID {motor_id}): OK homing offset {actual['homing_offset']}, "
+                f"EEPROM {actual['range_min']}..{actual['range_max']}; {position}"
+            )
+    print("The servos hold the record." if matches else "The servos do NOT hold the record.")
+    return 0 if matches else 1
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--port", required=True, help="Validated serial port, for example /dev/ttyACM0")
@@ -123,10 +209,19 @@ def main() -> int:
         help="stops: centre the measured travel on the CAD travel; pose: hold each joint at its zero pose",
     )
     parser.add_argument("--margin-ticks", type=int, default=DEFAULT_MARGIN_TICKS)
+    parser.add_argument(
+        "--check",
+        action="store_true",
+        help="Write nothing: compare the servos' stored calibration with the record, exit 0 if they match",
+    )
     args = parser.parse_args()
+    if args.check and args.joint:
+        parser.error("--check compares every motor; leave out --joint")
 
     directory = args.calibration_dir.resolve()
     json_path = directory / f"{args.robot_id}.json"
+    if args.check:
+        return check(args.port, json_path)
     selected = args.joint or list(MOTOR_IDS)
     existing = None
     if args.joint:
@@ -142,17 +237,9 @@ def main() -> int:
         print("Cancelled; no command was sent.")
         return 2
 
-    from lerobot.motors import Motor, MotorCalibration, MotorNormMode
-    from lerobot.motors.feetech import FeetechMotorsBus
+    from lerobot.motors import MotorCalibration
 
-    motors = {name: Motor(motor_id, "sts3215", MotorNormMode.RANGE_M100_100) for name, motor_id in MOTOR_IDS.items()}
-    bus = FeetechMotorsBus(port=args.port, motors=motors)
-    bus.connect()
-    try:
-        check_bus_ids(bus.broadcast_ping(num_retry=3) or {})
-    except Exception:
-        bus.disconnect(disable_torque=False)  # leave an unknown arm exactly as it was
-        raise
+    bus = connect_elbo(args.port)
     updates = {}
     measurements = {}
     previous = {}
@@ -202,13 +289,15 @@ def main() -> int:
         bus.write_calibration(new, cache=False)
         readback = bus.read_calibration()
         for name, expected in new.items():
-            if asdict(readback[name]) != asdict(expected):
-                raise RuntimeError(f"{name} EEPROM readback differs: {asdict(readback[name])}")
+            if _calibration_fields(readback[name]) != _calibration_fields(expected):
+                raise RuntimeError(f"{name} EEPROM readback differs: {_calibration_fields(readback[name])}")
         committed = True
     finally:
-        if not committed and previous:
-            bus.write_calibration(previous, cache=False)
-        bus.disconnect(disable_torque=True)
+        try:
+            if not committed and previous:
+                bus.write_calibration(previous, cache=False)
+        finally:
+            bus.disconnect(disable_torque=True)
 
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     directory.mkdir(parents=True, exist_ok=True)

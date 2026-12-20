@@ -1,7 +1,8 @@
+import json
 import sys
 from pathlib import Path
-from types import ModuleType, SimpleNamespace
 
+import feetech_sim
 import pytest
 import yaml
 
@@ -190,43 +191,201 @@ def test_bus_check_rejects_other_arms():
         cc.check_bus_ids(range(1, 7))
 
 
-def test_calibration_stops_before_touching_an_arm_with_eight_motors(tmp_path, monkeypatch):
-    calls = []
+# The calibrator against the installed LeRobot and simulated servos ----------------
+# feetech_sim puts seven simulated STS3215 servos behind a pseudo-terminal: the real
+# LeRobot bus and rustypot talk to them byte for byte, and no real port is opened.
 
-    class FakeBus:
-        def __init__(self, port, motors):
-            pass
+FIXTURE = Path(__file__).resolve().parent / "fixtures" / "lerobot_0_6_1_feetech.yaml"
+# The calibration already stored in the simulated servos (invented values).
+STORED = {
+    "joint_1": (10, 40, 4000), "joint_2": (-20, 50, 4010), "joint_3": (300, 60, 4020), "joint_4": (-400, 70, 4030),
+    "joint_5": (5, 80, 4040), "joint_6": (-6, 90, 4050), "gripper": (700, 100, 4060),
+}
 
-        def connect(self):
-            calls.append("connect")
 
-        def broadcast_ping(self, num_retry=0):
-            return {motor_id: 777 for motor_id in range(1, 9)}
+def _sign_magnitude(offset):
+    return abs(offset) | (0x800 if offset < 0 else 0)
 
-        def disconnect(self, disable_torque=True):
-            calls.append(("disconnect", disable_torque))
 
-        def __getattr__(self, name):  # any other bus call would change the wrong arm
-            raise AssertionError(f"unexpected bus call: {name}")
+def _store(sim, calibration):
+    for name, (offset, low, high) in calibration.items():
+        servo = sim.servos[cc.MOTOR_IDS[name]]
+        servo.set("Homing_Offset", _sign_magnitude(offset))
+        servo.set("Min_Position_Limit", low)
+        servo.set("Max_Position_Limit", high)
 
-    motors = ModuleType("lerobot.motors")
-    motors.Motor = motors.MotorCalibration = lambda *args, **kwargs: None
-    motors.MotorNormMode = SimpleNamespace(RANGE_M100_100=0)
-    feetech = ModuleType("lerobot.motors.feetech")
-    feetech.FeetechMotorsBus = FakeBus
-    for module_name, module in (
-        ("lerobot", ModuleType("lerobot")), ("lerobot.motors", motors), ("lerobot.motors.feetech", feetech),
-    ):
-        monkeypatch.setitem(sys.modules, module_name, module)
-    monkeypatch.setattr("builtins.input", lambda prompt: "WRITE_EEPROM")
-    monkeypatch.setattr(
-        sys, "argv", ["calibrate", "--port", "/dev/null", "--robot-id", "elbo", "--calibration-dir", str(tmp_path)]
+
+def _registers(sim):
+    return {
+        name: tuple(sim.servos[motor_id].get(r) for r in ("Homing_Offset", "Min_Position_Limit", "Max_Position_Limit"))
+        for name, motor_id in cc.MOTOR_IDS.items()
+    }
+
+
+def _raw(calibration):
+    return {name: (_sign_magnitude(offset), low, high) for name, (offset, low, high) in calibration.items()}
+
+
+@pytest.fixture
+def arm():
+    with feetech_sim.chain() as sim:
+        _store(sim, STORED)
+        yield sim
+
+
+@pytest.fixture
+def run(monkeypatch, tmp_path):
+    """Run the calibrator on a simulated arm with typed answers; every joint swings 1200..3000."""
+
+    def run_calibrator(sim, answers, *args, stop_at=None):
+        prompts = []
+
+        def answer(prompt):
+            prompts.append((prompt, len(sim.log)))
+            return answers.pop(0)
+
+        def sweep(read_tick, start, label):
+            if label == stop_at:
+                raise KeyboardInterrupt
+            read_tick()  # a real Present_Position read
+            return 3000 if start != 3000 else 1200
+
+        monkeypatch.setattr("builtins.input", answer)
+        monkeypatch.setattr(cli, "_wait_enter_while_sampling", sweep)
+        monkeypatch.setattr(
+            sys, "argv",
+            ["calibrate", "--port", sim.port, "--robot-id", "elbo", "--calibration-dir", str(tmp_path), *args],
+        )
+        run_calibrator.prompts = prompts
+        return cli.main()
+
+    return run_calibrator
+
+
+ACCEPT_ALL = ["y"] * len(cc.MOTOR_IDS)
+
+
+def test_installed_lerobot_puts_the_same_raw_values_on_the_wire_as_0_6_1():
+    from lerobot.motors import Motor, MotorCalibration, MotorNormMode, SerialMotorsBus
+
+    expected = yaml.safe_load(FIXTURE.read_text())
+    assert expected.pop("lerobot_version") == "0.6.1"
+    assert feetech_sim.record_bus_behaviour(SerialMotorsBus, Motor, MotorNormMode, MotorCalibration) == expected
+
+
+def test_full_calibration_writes_the_record_to_the_servos(arm, run, tmp_path):
+    assert run(arm, ["WRITE_EEPROM", *ACCEPT_ALL, "WRITE_CALIBRATION"]) == 0
+
+    record = json.loads((tmp_path / "elbo.json").read_text())["motors"]
+    expected = {name: (item["homing_offset"], item["range_min"], item["range_max"]) for name, item in record.items()}
+    assert _registers(arm) == _raw(expected)
+    assert expected == {name: tuple(cc.calibrate(name, cc.Measurement(3000, 1200))[k]
+                                    for k in ("homing_offset", "range_min", "range_max")) for name in cc.MOTOR_IDS}
+    assert all(arm.servos[motor_id].get("Torque_Enable") == 0 for motor_id in cc.MOTOR_IDS.values())
+    assert {path.name for path in tmp_path.glob("elbo.*.yaml")} == {
+        "elbo.state.yaml", "elbo.control.yaml", "elbo.joint_limits.yaml",
+    }
+
+
+def test_nothing_reaches_the_bus_before_write_eeprom(arm, run, tmp_path):
+    assert run(arm, ["no"]) == 2
+    assert arm.log == []
+    assert list(tmp_path.iterdir()) == []
+
+    assert run(arm, ["WRITE_EEPROM", *ACCEPT_ALL, "WRITE_CALIBRATION"]) == 0
+    assert run.prompts[0][0].startswith("Type WRITE_EEPROM")
+    assert run.prompts[0][1] == 0  # no packet at all had been sent when the question was asked
+
+
+@pytest.mark.parametrize(
+    "ids, models, error, message",
+    [
+        (range(1, 9), {}, cc.CalibrationError, "ID 8"),
+        ([1, 2, 3, 4, 5, 6, 7, 12], {}, cc.CalibrationError, "ID 12"),
+        (range(1, 7), {}, cc.CalibrationError, "missing motor IDs: 7"),
+        ([1, 2, 4, 5, 6, 7], {}, cc.CalibrationError, "missing motor IDs: 3"),
+        (range(1, 8), {3: 1284}, RuntimeError, "incorrect model numbers"),
+    ],
+)
+def test_an_arm_that_is_not_elbo_is_left_exactly_as_it_was(run, tmp_path, ids, models, error, message):
+    with feetech_sim.chain(ids, models=models) as sim:
+        before = [bytes(servo.memory) for servo in sim.servos.values()]
+        with pytest.raises(error, match=message):
+            run(sim, ["WRITE_EEPROM"])
+        assert sim.writes() == []
+        assert [bytes(servo.memory) for servo in sim.servos.values()] == before
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_previous_calibration_is_restored_after_a_failure_midway(arm, run, tmp_path):
+    with pytest.raises(KeyboardInterrupt):
+        run(arm, ["WRITE_EEPROM", "y", "y"], stop_at="joint_3")
+    assert any(write[1] == "Homing_Offset" and write[2] == 0 for write in arm.writes())  # joint_1 was reset
+    assert _registers(arm) == _raw(STORED)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_previous_calibration_is_restored_when_write_calibration_is_declined(arm, run, tmp_path):
+    assert run(arm, ["WRITE_EEPROM", *ACCEPT_ALL, "no"]) == 2
+    assert _registers(arm) == _raw(STORED)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_a_readback_mismatch_fails_and_restores_the_previous_calibration(arm, run, tmp_path):
+    arm.servos[5].ignored.add("Max_Position_Limit")  # acknowledges the write, keeps its old value
+    with pytest.raises(RuntimeError, match="joint_5 EEPROM readback differs"):
+        run(arm, ["WRITE_EEPROM", *ACCEPT_ALL, "WRITE_CALIBRATION"])
+    assert _registers(arm) == _raw(STORED)
+    assert not (tmp_path / "elbo.json").exists()
+
+
+def _write_record(directory, calibration):
+    record = {}
+    for name, (offset, low, high) in calibration.items():
+        item = cc.calibrate(name, cc.Measurement(3000, 1200))
+        item.pop("warnings")
+        item.update(homing_offset=offset, range_min=low, range_max=high)
+        record[name] = item
+    (directory / "elbo.json").write_text(
+        json.dumps({"schema": cli.SCHEMA, "robot_id": "elbo", "motors": record})
     )
 
-    with pytest.raises(cc.CalibrationError, match="ID 8"):
-        cli.main()
-    assert calls == ["connect", ("disconnect", False)]
-    assert list(tmp_path.iterdir()) == []
+
+def test_check_reads_only_and_passes_when_the_servos_hold_the_record(arm, run, tmp_path, capsys):
+    _write_record(tmp_path, STORED)
+    files = sorted(tmp_path.iterdir())
+    assert run(arm, [], "--check") == 0
+    assert run.prompts == []
+    assert arm.writes() == []
+    assert all(arm.servos[motor_id].get("Torque_Enable") == 1 for motor_id in cc.MOTOR_IDS.values())
+    assert sorted(tmp_path.iterdir()) == files
+    out = capsys.readouterr().out
+    for name in cc.MOTOR_IDS:
+        assert f"{name}" in out
+    assert "MISMATCH" not in out
+
+
+def test_check_fails_on_a_motor_that_differs_from_the_record(arm, run, tmp_path, capsys):
+    _write_record(tmp_path, STORED)
+    _store(arm, {"joint_4": (-400, 71, 4030)})
+    assert run(arm, [], "--check") == 1
+    assert arm.writes() == []
+    out = capsys.readouterr().out
+    assert "joint_4" in out and "MISMATCH" in out and "range_min" in out
+
+
+def test_check_refuses_another_arm_without_writing(run, tmp_path):
+    _write_record(tmp_path, STORED)
+    with feetech_sim.chain(range(1, 9)) as sim:
+        with pytest.raises(cc.CalibrationError, match="ID 8"):
+            run(sim, [], "--check")
+        assert sim.writes() == []
+
+
+def test_check_needs_a_record(arm, run):
+    with pytest.raises(FileNotFoundError):
+        run(arm, [], "--check")
+    assert arm.log == []
 
 
 @pytest.fixture

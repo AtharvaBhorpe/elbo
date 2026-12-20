@@ -54,9 +54,12 @@ ros-jazzy-ament-lint-common = ">=0.17.5,<0.18"
 ros-jazzy-camera-calibration = ">=5.0.11,<6"
 semver = ">=3.1.0,<4"  # needed by ros-jazzy-camera-calibration
 ros-jazzy-image-proc = ">=5.0.11,<6"
+filelock = ">=4.2.1,<5"  # LeRobot 0.7.1 needs it; filelock is a conda package here, so the conda solve must pick it
 
 [pypi-dependencies]
-lerobot = { version = "==0.6.1", extras = ["feetech"] }
+lerobot = { version = "==0.7.1", extras = ["feetech"] }
+# The serial layer of LeRobot 0.7: it encodes the servo registers, and the calibrator scans the bus with it. As tested.
+rustypot = "==1.16.0"
 scipy = ">=1.11,<2"
 
 [activation.env]

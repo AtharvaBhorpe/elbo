@@ -63,7 +63,7 @@ Use it during calibration to see each joint's positive direction.
 > Calibration rewrites motor EEPROM.
 
 LeRobot does not support Elbo.
-The calibration script uses LeRobot's generic Feetech bus driver directly.
+The calibration script uses LeRobot's generic serial motor bus (`SerialMotorsBus`, LeRobot 0.7.1) directly.
 
 ### Identify the serial device
 
@@ -91,7 +91,8 @@ pixi run calibrate --port /dev/ttyACM0 --robot-id elbo --calibration-dir config/
 ```
 
 1. Type `WRITE_EEPROM` to start.
-2. The script disables torque on all seven motors.
+2. The script checks that exactly motor IDs 1–7 answer, and stops without writing anything if not.
+   Then it disables torque on all seven motors.
 3. For each motor in turn, from `joint_1` to `gripper`, it prints the positive direction.
    - Move the joint slowly to its **positive** physical stop and press Enter.
    - Move it through its whole travel to the **negative** stop and press Enter.
@@ -137,6 +138,17 @@ pixi run calibrate --port /dev/ttyACM0 --robot-id elbo \
 ```
 
 `--joint` is repeatable.
+
+### Check a stored calibration without writing
+
+```bash
+pixi run calibrate --port /dev/ttyACM0 --robot-id elbo --calibration-dir config/hardware --check
+```
+
+The script runs the same motor ID check, reads the calibration stored in each motor and its present position,
+and compares the calibration with `<id>.json`.
+It prints one line per motor and exits with 0 if every motor matches, 1 otherwise.
+It asks for no confirmation, writes nothing to the motors or the files, and leaves torque as it was.
 
 ### Calibration files
 

@@ -388,7 +388,7 @@ environments:
       - conda: https://prefix.dev/conda-forge/noarch/docutils-0.23-pyhcf101f3_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/empy-4.2.1-pyhcf101f3_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/exceptiongroup-1.3.1-pyhd8ed1ab_0.conda
-      - conda: https://prefix.dev/conda-forge/noarch/filelock-3.32.4-pyhd8ed1ab_0.conda
+      - conda: https://prefix.dev/conda-forge/noarch/filelock-4.7.0-pyh5ded981_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/flake8-7.3.0-pyhd8ed1ab_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/flake8-builtins-3.1.0-pyhd8ed1ab_0.conda
       - conda: https://prefix.dev/conda-forge/noarch/flake8-comprehensions-3.17.0-pyhd8ed1ab_0.conda
@@ -746,35 +746,32 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/04/4b/29cac41a4d98d144bf5f6d33995617b185d14b22401f75ca86f384e87ff1/h11-0.16.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/07/bc/587a445451b253b285629263eb51c2d8e9bcea4fc97826266d186f96f558/pyserial-3.5-py2.py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/0b/a7/71ac2cff56fec219ed242bb11b8efb69fcc4bec75db06fb7bfe35de520e6/certifi-2026.7.22-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/12/27/fb8d7338b4d551900fa3e580acbe7a0cf655d940e164cb5c00ec31961094/orderly_set-5.5.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/18/f1/d56bef4563d1cfaf55dd58de298a456587b9fe0a85dabb55768d44ace8f7/draccus-0.11.6-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/1a/c9/82638ef24d7877510f83baf821f5619a61b45568ce21c0a87a91576510aa/torch-2.11.0-cp312-cp312-manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/28/50/f203ff3a3ddfe19308efc83c5a3a29ed02bf786732ec35e68bf9162f3365/safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/2a/09/f8d8f8f31e4483c10a906437b4ce31bdf3d6d417b73fe33f1a8b59e34228/einops-0.8.2-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/2a/39/e50c7c3a983047577ee07d2a9e53faf5a69493943ec3f6a384bdc792deb2/httpx-0.28.1-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/2b/5f/c52bd1255db763d0cdcb7084d2e90c42119cb229302c56bdf1d0aa78abd2/deepdiff-8.6.2-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/2c/19/04f9b178c2d8a15b076c8b5140708fa6ffc5601fb6f1e975537072df5b2a/mergedeep-1.3.4-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/2e/24/d1558f3b68b1d26e706813b1d10aa1d785e4698c425af8db8edc3dced472/nvidia_cuda_runtime-13.0.96-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/33/6d/737d164b4837a9bbd202f5ae3078975f0525a55730fe871d8ed4e3b952b0/nvidia_cuda_cupti-13.0.85-py3-none-manylinux_2_25_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/33/d1/8bb87d21e9aeb323cc03034f5eaf2c8f69841e40e4853c2627edf8111ed3/termcolor-3.3.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/39/2a/6d2e9047d1fb243dbaa364b01e0297534b9ed7fd27dba1c9f361519cf69b/cuda_bindings-13.3.1-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl
+      - pypi: https://files.pythonhosted.org/packages/3a/99/f09b0debe5548a1c72bda118309d664b281d463670d7afc54094e21784ab/httpcore2-2.18.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/3c/35/a9bf80a609e74e3b000fef598933235c908fcefcef9026042b8e6dfde2a9/nvidia_nvshmem_cu13-3.4.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+      - pypi: https://files.pythonhosted.org/packages/3f/46/7eaf352186f0255785a32016ea418f1f8a835b660a91c2cf14af70474ed5/huggingface_hub-2.8.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/3f/70/4f193de89a48b71714e74602ee14d04e4019ad36a5a9f20c425776e72cd6/nvidia_cufile-1.15.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/43/e3/7d92a15f894aa0c9c4b49b8ee9ac9850d6e63b03c9c32c0367a13ae62209/mpmath-1.3.0-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/4e/a5/47c2ea9b228ccbcba8467e9a64823146e8ebbad29855e591d8f5eedcc9c7/huggingface_hub-1.29.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/4a/41/9a2c6a23b6488c5bd23192f4cadd5f6a314c750ba62c32e3aedc8fad319f/rustypot-1.16.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+      - pypi: https://files.pythonhosted.org/packages/51/e9/3a7820be2bb0fe53b6bc9c3be26d3d1158004e4c3ab953aa6840b955b1e9/truststore-0.10.5-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/56/7a/123e033aaff487c77107195fa5a2b8686795ca537935a24efae476c41f05/nvidia_nvjitlink-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/57/b0/0e52c878c53f245edd3a11020f20979b3f490f245af532c7cae3027754b5/idna-3.19-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/57/b2/453099f5f3b698d7d0eab38916aac44c7f76229f451709e2eb9db6615dcd/cuda_toolkit-13.0.2-py2.py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/58/50/6c0d534c5f134586a8e1ba4e330569e32f057e33372ae556463212fb4cd3/click-8.5.0-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/58/c0/8b17580cfae9d970edc1b9138a2231fb5416eb2e8e03e3c79f4355f978c2/lerobot-0.6.1-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/5c/10/512cf2d89ed1c9bd559ad6d7c44ef79f956d0ef44cb3817977244c201332/hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/5f/67/cba3777620cdacb99102da4042883709c41c709f4b6323c10781a9c3aa34/nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_x86_64.whl
-      - pypi: https://files.pythonhosted.org/packages/5f/8e/c53d6f9a8bf3a86a635b58eeb675723f1b040f1665a0681467756c8989aa/feetech-servo-sdk-1.0.0.tar.gz
       - pypi: https://files.pythonhosted.org/packages/65/f3/107a22063bf27bdccf2024833d3445f4eea42b2e598abfbd46f6a63b6cb0/typing_inspect-0.9.0-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/67/4e/a28359bf1c1ecf11eba22123168c138698f7cb576ac678f5a2e16cd5da08/hf_xet-1.6.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/6f/89/bb5108dc6c3651dca963f2b0a3ba19bbcb370c94e1b6d3e0e844a58e6dca/charset_normalizer-3.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/79/7b/2c79738432f5c924bef5071f933bcc9efd0473bac3b4aa584a6f7c1c8df8/mypy_extensions-1.1.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/7c/f0/21f81892e4ed10f4ec3ef2e7cf8635fb76e7c0907c55d0da66be50094760/farama_notifications-0.0.6-py3-none-any.whl
-      - pypi: https://files.pythonhosted.org/packages/7e/f5/f66802a942d491edb555dd61e3a9961140fd64c90bce1eafd741609d334d/httpcore-1.0.9-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/7f/3e/5db95bcf282c52709639744ca2a8b149baccf648e39c8cc87553df9eae0c/urllib3-2.7.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/84/21/a35af28dcc61f37ed850a2d64c65c701321dfbf25085e469d5559360cbbf/pillow-12.3.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/88/39/799be3f2f0f38cc727ee3b4f1445fe6d5e4133064ec2e4115069418a5bb6/cloudpickle-3.1.2-py3-none-any.whl
@@ -786,6 +783,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/a5/9f/be0a41ca4a4917abf5cb9ae0daff1a6060cc5de950aec0396de9f3b52bc5/nvidia_curand-10.4.0.35-py3-none-manylinux_2_27_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/a8/2f/7b57e29836ea8714f81e9898409196f47d772d5ddedddf1592eadb8ab743/nvidia_cufft-12.0.0.61-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/ab/a8/cdf8b3e4c98132f965f88c2313a4b493266832ad47fb52f23d14d4f86bb5/triton-3.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl
+      - pypi: https://files.pythonhosted.org/packages/ab/da/a8ec453bf1b71f613676455ec1d405897303466a5ae514341f58a50da6cc/lerobot-0.7.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/b0/b4/878fefaad5b2bcc6fcf8d474a25e3e3774bc5133e4b58adff4d0bca238bc/nvidia_nccl_cu13-2.28.9-py3-none-manylinux_2_18_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/c2/f3/d86c845465a2723ad7e1e5c36dcd75ddb82898b3f53be47ebd429fb2fa5d/nvidia_nvtx-13.0.85-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/c3/68/483a78f5e8f31b08fb1bb671559968c0ca3a065ac7acabfc7cee55214fd6/nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl
@@ -794,6 +792,7 @@ environments:
       - pypi: https://files.pythonhosted.org/packages/e0/6c/323c40671c6f1b3e02bb4a7404fbe2bf653190a56e63cf4b6a4f06e876bc/cmake-4.1.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/e7/44/423ac00af4dd95a5aeb27207e2c0d9b7118702149bf4704c3ddb55bb7429/nvidia_cublas-13.1.0.3-py3-none-manylinux_2_27_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/e9/73/fda6a25f3beeb5e49d74330b44092b9e5a547395ccd478d1103ddcbff1fc/gymnasium-1.3.0-py3-none-any.whl
+      - pypi: https://files.pythonhosted.org/packages/ec/bc/be583006efe6a5bd50d64d3bbbea90d2bd42a5541868eda4d13359e17d18/httpx2-2.18.1-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/f5/d8/cb6ccda1a1f35a6597645818641701207b3e8e13553e75fce5d86bac74b2/torchvision-0.26.0-cp312-cp312-manylinux_2_28_x86_64.whl
       - pypi: https://files.pythonhosted.org/packages/f9/1c/01bfd571a64e7f270e6bab5e33777debe0edc56759233ce84f27dec92d14/tqdm-4.70.0-py3-none-any.whl
       - pypi: https://files.pythonhosted.org/packages/fa/18/623c77619c31d62efd55302939756966f3ecc8d724a14dab2b75f1508850/nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
@@ -7026,17 +7025,19 @@ packages:
   run_exports: {}
   size: 21333
   timestamp: 1763918099466
-- conda: https://prefix.dev/conda-forge/noarch/filelock-3.32.4-pyhd8ed1ab_0.conda
-  sha256: c2c2527101fea8d2fbae3883d3328a4cd225e8fc3f133b49504acb7a8cecf6fe
-  md5: 0171dc5d54fdbb3f6e55f285f805e0fe
+- conda: https://prefix.dev/conda-forge/noarch/filelock-4.7.0-pyh5ded981_0.conda
+  sha256: 6b08d417306f0fccd766702cc6eb6e4ca9a28b44e113dbe03f491c392eb0086e
+  md5: 49a0101d13716f19c96b1deca0771a06
   depends:
-  - python >=3.10
-  license: Unlicense
+  - python >=3.11
+  - python
+  license: MIT
+  license_family: MIT
   purls:
-  - pkg:pypi/filelock?source=hash-mapping
+  - pkg:pypi/filelock?source=compressed-mapping
   run_exports: {}
-  size: 78622
-  timestamp: 1787521663311
+  size: 192148
+  timestamp: 1797693496916
 - conda: https://prefix.dev/conda-forge/noarch/flake8-7.3.0-pyhd8ed1ab_0.conda
   sha256: a32e511ea71a9667666935fd9f497f00bcc6ed0099ef04b9416ac24606854d58
   md5: 04a55140685296b25b79ad942264c0ef
@@ -7201,7 +7202,7 @@ packages:
   - python
   license: Apache-2.0
   purls:
-  - pkg:pypi/importlib-metadata?source=compressed-mapping
+  - pkg:pypi/importlib-metadata?source=hash-mapping
   run_exports: {}
   size: 34920
   timestamp: 1787943971257
@@ -14527,22 +14528,6 @@ packages:
   version: 2026.7.22
   sha256: 62f22742b58a1a33014a2b6b706588a8d7e2a88ae7bd1a6ebe8c992928483775
   requires_python: '>=3.7'
-- pypi: https://files.pythonhosted.org/packages/12/27/fb8d7338b4d551900fa3e580acbe7a0cf655d940e164cb5c00ec31961094/orderly_set-5.5.0-py3-none-any.whl
-  name: orderly-set
-  version: 5.5.0
-  sha256: 46f0b801948e98f427b412fcabb831677194c05c3b699b80de260374baa0b1e7
-  requires_dist:
-  - coverage~=7.6.0 ; extra == 'coverage'
-  - bump2version~=1.0.0 ; extra == 'dev'
-  - ipdb~=0.13.0 ; extra == 'dev'
-  - orjson ; extra == 'optimize'
-  - flake8~=7.1.0 ; extra == 'static'
-  - flake8-pyproject~=1.2.3 ; extra == 'static'
-  - pytest~=8.3.0 ; extra == 'test'
-  - pytest-benchmark~=5.1.0 ; extra == 'test'
-  - pytest-cov~=6.0.0 ; extra == 'test'
-  - python-dotenv~=1.0.0 ; extra == 'test'
-  requires_python: '>=3.8'
 - pypi: https://files.pythonhosted.org/packages/18/f1/d56bef4563d1cfaf55dd58de298a456587b9fe0a85dabb55768d44ace8f7/draccus-0.11.6-py3-none-any.whl
   name: draccus
   version: 0.11.6
@@ -14623,58 +14608,6 @@ packages:
   version: 0.8.2
   sha256: 54058201ac7087911181bfec4af6091bb59380360f069276601256a76af08193
   requires_python: '>=3.9'
-- pypi: https://files.pythonhosted.org/packages/2a/39/e50c7c3a983047577ee07d2a9e53faf5a69493943ec3f6a384bdc792deb2/httpx-0.28.1-py3-none-any.whl
-  name: httpx
-  version: 0.28.1
-  sha256: d909fcccc110f8c7faf814ca82a9a4d816bc5a6dbfea25d6591d6985b8ba59ad
-  requires_dist:
-  - anyio
-  - certifi
-  - httpcore==1.*
-  - idna
-  - brotli ; platform_python_implementation == 'CPython' and extra == 'brotli'
-  - brotlicffi ; platform_python_implementation != 'CPython' and extra == 'brotli'
-  - click==8.* ; extra == 'cli'
-  - pygments==2.* ; extra == 'cli'
-  - rich>=10,<14 ; extra == 'cli'
-  - h2>=3,<5 ; extra == 'http2'
-  - socksio==1.* ; extra == 'socks'
-  - zstandard>=0.18.0 ; extra == 'zstd'
-  requires_python: '>=3.8'
-- pypi: https://files.pythonhosted.org/packages/2b/5f/c52bd1255db763d0cdcb7084d2e90c42119cb229302c56bdf1d0aa78abd2/deepdiff-8.6.2-py3-none-any.whl
-  name: deepdiff
-  version: 8.6.2
-  sha256: 4d22034a866c3928303a9332c279362f714192d9305bac17c498720d095fd1b4
-  requires_dist:
-  - orderly-set>=5.4.1,<6
-  - click~=8.1.0 ; extra == 'cli'
-  - pyyaml~=6.0.0 ; extra == 'cli'
-  - coverage~=7.6.0 ; extra == 'coverage'
-  - bump2version~=1.0.0 ; extra == 'dev'
-  - jsonpickle~=4.0.0 ; extra == 'dev'
-  - ipdb~=0.13.0 ; extra == 'dev'
-  - numpy~=2.2.0 ; python_full_version >= '3.10' and extra == 'dev'
-  - numpy~=2.0 ; python_full_version < '3.10' and extra == 'dev'
-  - python-dateutil~=2.9.0 ; extra == 'dev'
-  - orjson~=3.10.0 ; extra == 'dev'
-  - tomli~=2.2.0 ; extra == 'dev'
-  - tomli-w~=1.2.0 ; extra == 'dev'
-  - pandas~=2.2.0 ; extra == 'dev'
-  - polars~=1.21.0 ; extra == 'dev'
-  - nox==2025.5.1 ; extra == 'dev'
-  - uuid6==2025.0.1 ; extra == 'dev'
-  - sphinx~=6.2.0 ; extra == 'docs'
-  - sphinx-sitemap~=2.6.0 ; extra == 'docs'
-  - sphinxemoji~=0.3.0 ; extra == 'docs'
-  - orjson ; extra == 'optimize'
-  - flake8~=7.1.0 ; extra == 'static'
-  - flake8-pyproject~=1.2.3 ; extra == 'static'
-  - pydantic~=2.10.0 ; extra == 'static'
-  - pytest~=8.3.0 ; extra == 'test'
-  - pytest-benchmark~=5.1.0 ; extra == 'test'
-  - pytest-cov~=6.0.0 ; extra == 'test'
-  - python-dotenv~=1.0.0 ; extra == 'test'
-  requires_python: '>=3.9'
 - pypi: https://files.pythonhosted.org/packages/2c/19/04f9b178c2d8a15b076c8b5140708fa6ffc5601fb6f1e975537072df5b2a/mergedeep-1.3.4-py3-none-any.whl
   name: mergedeep
   version: 1.3.4
@@ -14709,11 +14642,131 @@ packages:
   - cuda-toolkit==13.* ; extra == 'all'
   - nvidia-cudla==13.* ; platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'all'
   requires_python: '>=3.10'
+- pypi: https://files.pythonhosted.org/packages/3a/99/f09b0debe5548a1c72bda118309d664b281d463670d7afc54094e21784ab/httpcore2-2.18.1-py3-none-any.whl
+  name: httpcore2
+  version: 2.18.1
+  sha256: 7efa2a2bb6ee1c499859276252e65083b7ac434f9781a96c9a6d7178b9eec252
+  requires_dist:
+  - h11>=0.16
+  - truststore>=0.10
+  - anyio>=4.5.0,<5.0 ; extra == 'asyncio'
+  - h2>=3,<5 ; extra == 'http2'
+  - socksio==1.* ; extra == 'socks'
+  - trio>=0.34.0,<1.0 ; extra == 'trio'
+  requires_python: '>=3.11'
 - pypi: https://files.pythonhosted.org/packages/3c/35/a9bf80a609e74e3b000fef598933235c908fcefcef9026042b8e6dfde2a9/nvidia_nvshmem_cu13-3.4.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
   name: nvidia-nvshmem-cu13
   version: 3.4.5
   sha256: 290f0a2ee94c9f3687a02502f3b9299a9f9fe826e6d0287ee18482e78d495b80
   requires_python: '>=3'
+- pypi: https://files.pythonhosted.org/packages/3f/46/7eaf352186f0255785a32016ea418f1f8a835b660a91c2cf14af70474ed5/huggingface_hub-2.8.0-py3-none-any.whl
+  name: huggingface-hub
+  version: 2.8.0
+  sha256: e70940e7dda7b2c49d5bfe521d380501322ba9b96c33745318ffd902793c5ad6
+  requires_dist:
+  - click>=8.4.2,<9.0.0
+  - filelock>=3.10.0
+  - fsspec>=2023.5.0
+  - hf-xet>=1.8.0,<2.0.0 ; platform_machine == 'AMD64' or platform_machine == 'ARM64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64'
+  - httpx2>=2.0.0,<3
+  - packaging>=20.9
+  - pyyaml>=5.1
+  - tomli>=1.1.0 ; python_full_version < '3.11'
+  - tqdm>=4.42.1
+  - typing-extensions>=4.1.0
+  - authlib>=1.8.0 ; extra == 'oauth'
+  - fastapi ; extra == 'oauth'
+  - itsdangerous ; extra == 'oauth'
+  - torch ; extra == 'torch'
+  - safetensors[torch] ; extra == 'torch'
+  - fastai>=2.4 ; extra == 'fastai'
+  - fastcore>=1.3.27 ; extra == 'fastai'
+  - hf-xet>=1.8.0,<2.0.0 ; extra == 'hf-xet'
+  - mcp>=1.9.4,<2.0.0 ; extra == 'mcp'
+  - authlib>=1.8.0 ; extra == 'testing'
+  - fastapi ; extra == 'testing'
+  - itsdangerous ; extra == 'testing'
+  - jedi ; extra == 'testing'
+  - jinja2 ; extra == 'testing'
+  - pytest>=8.4.2 ; extra == 'testing'
+  - pytest-cov ; extra == 'testing'
+  - pytest-env ; extra == 'testing'
+  - pytest-xdist ; extra == 'testing'
+  - pytest-vcr ; extra == 'testing'
+  - pytest-asyncio ; extra == 'testing'
+  - pytest-rerunfailures>=16.2 ; extra == 'testing'
+  - pytest-mock ; extra == 'testing'
+  - soundfile ; extra == 'testing'
+  - pillow ; extra == 'testing'
+  - numpy ; extra == 'testing'
+  - duckdb ; python_full_version < '3.15' and extra == 'testing'
+  - fastapi ; extra == 'testing'
+  - gradio>=5.0.0 ; extra == 'gradio'
+  - requests ; extra == 'gradio'
+  - typing-extensions>=4.8.0 ; extra == 'typing'
+  - types-pyyaml ; extra == 'typing'
+  - types-simplejson ; extra == 'typing'
+  - types-tqdm ; extra == 'typing'
+  - types-urllib3 ; extra == 'typing'
+  - ruff>=0.9.0 ; extra == 'quality'
+  - mypy==1.15.0 ; extra == 'quality'
+  - libcst>=1.4.0 ; extra == 'quality'
+  - ty ; extra == 'quality'
+  - authlib>=1.8.0 ; extra == 'all'
+  - fastapi ; extra == 'all'
+  - itsdangerous ; extra == 'all'
+  - jedi ; extra == 'all'
+  - jinja2 ; extra == 'all'
+  - pytest>=8.4.2 ; extra == 'all'
+  - pytest-cov ; extra == 'all'
+  - pytest-env ; extra == 'all'
+  - pytest-xdist ; extra == 'all'
+  - pytest-vcr ; extra == 'all'
+  - pytest-asyncio ; extra == 'all'
+  - pytest-rerunfailures>=16.2 ; extra == 'all'
+  - pytest-mock ; extra == 'all'
+  - soundfile ; extra == 'all'
+  - pillow ; extra == 'all'
+  - numpy ; extra == 'all'
+  - duckdb ; python_full_version < '3.15' and extra == 'all'
+  - fastapi ; extra == 'all'
+  - ruff>=0.9.0 ; extra == 'all'
+  - mypy==1.15.0 ; extra == 'all'
+  - libcst>=1.4.0 ; extra == 'all'
+  - ty ; extra == 'all'
+  - typing-extensions>=4.8.0 ; extra == 'all'
+  - types-pyyaml ; extra == 'all'
+  - types-simplejson ; extra == 'all'
+  - types-tqdm ; extra == 'all'
+  - types-urllib3 ; extra == 'all'
+  - authlib>=1.8.0 ; extra == 'dev'
+  - fastapi ; extra == 'dev'
+  - itsdangerous ; extra == 'dev'
+  - jedi ; extra == 'dev'
+  - jinja2 ; extra == 'dev'
+  - pytest>=8.4.2 ; extra == 'dev'
+  - pytest-cov ; extra == 'dev'
+  - pytest-env ; extra == 'dev'
+  - pytest-xdist ; extra == 'dev'
+  - pytest-vcr ; extra == 'dev'
+  - pytest-asyncio ; extra == 'dev'
+  - pytest-rerunfailures>=16.2 ; extra == 'dev'
+  - pytest-mock ; extra == 'dev'
+  - soundfile ; extra == 'dev'
+  - pillow ; extra == 'dev'
+  - numpy ; extra == 'dev'
+  - duckdb ; python_full_version < '3.15' and extra == 'dev'
+  - fastapi ; extra == 'dev'
+  - ruff>=0.9.0 ; extra == 'dev'
+  - mypy==1.15.0 ; extra == 'dev'
+  - libcst>=1.4.0 ; extra == 'dev'
+  - ty ; extra == 'dev'
+  - typing-extensions>=4.8.0 ; extra == 'dev'
+  - types-pyyaml ; extra == 'dev'
+  - types-simplejson ; extra == 'dev'
+  - types-tqdm ; extra == 'dev'
+  - types-urllib3 ; extra == 'dev'
+  requires_python: '>=3.10.0'
 - pypi: https://files.pythonhosted.org/packages/3f/70/4f193de89a48b71714e74602ee14d04e4019ad36a5a9f20c425776e72cd6/nvidia_cufile-1.15.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
   name: nvidia-cufile
   version: 1.15.1.6
@@ -14732,124 +14785,18 @@ packages:
   - sphinx ; extra == 'docs'
   - gmpy2>=2.1.0a4 ; platform_python_implementation != 'PyPy' and extra == 'gmpy'
   - pytest>=4.6 ; extra == 'tests'
-- pypi: https://files.pythonhosted.org/packages/4e/a5/47c2ea9b228ccbcba8467e9a64823146e8ebbad29855e591d8f5eedcc9c7/huggingface_hub-1.29.0-py3-none-any.whl
-  name: huggingface-hub
-  version: 1.29.0
-  sha256: b00f7782afc14db4bc6572763810a635bdfbab8623d957bfb553bd18e03852cd
+- pypi: https://files.pythonhosted.org/packages/4a/41/9a2c6a23b6488c5bd23192f4cadd5f6a314c750ba62c32e3aedc8fad319f/rustypot-1.16.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+  name: rustypot
+  version: 1.16.0
+  sha256: 792d031daf295b212eefede8b8ce750cda0691689b3321dd375365887209bb77
   requires_dist:
-  - click>=8.4.2,<9.0.0
-  - filelock>=3.10.0
-  - fsspec>=2023.5.0
-  - hf-xet>=1.5.2,<2.0.0 ; platform_machine == 'AMD64' or platform_machine == 'aarch64' or platform_machine == 'amd64' or platform_machine == 'arm64' or platform_machine == 'x86_64'
-  - httpx>=0.23.0,<1
-  - packaging>=20.9
-  - pyyaml>=5.1
-  - tqdm>=4.42.1
-  - typing-extensions>=4.1.0
-  - authlib>=1.3.2 ; extra == 'oauth'
-  - fastapi ; extra == 'oauth'
-  - httpx ; extra == 'oauth'
-  - itsdangerous ; extra == 'oauth'
-  - torch ; extra == 'torch'
-  - safetensors[torch] ; extra == 'torch'
-  - toml ; extra == 'fastai'
-  - fastai>=2.4 ; extra == 'fastai'
-  - fastcore>=1.3.27 ; extra == 'fastai'
-  - hf-xet>=1.5.2,<2.0.0 ; extra == 'hf-xet'
-  - mcp>=1.8.0,<2.0.0 ; extra == 'mcp'
-  - authlib>=1.3.2 ; extra == 'testing'
-  - fastapi ; extra == 'testing'
-  - httpx ; extra == 'testing'
-  - itsdangerous ; extra == 'testing'
-  - jedi ; extra == 'testing'
-  - jinja2 ; extra == 'testing'
-  - pytest>=8.4.2 ; extra == 'testing'
-  - pytest-cov ; extra == 'testing'
-  - pytest-env ; extra == 'testing'
-  - pytest-xdist ; extra == 'testing'
-  - pytest-vcr ; extra == 'testing'
-  - pytest-asyncio ; extra == 'testing'
-  - pytest-rerunfailures>=16.2 ; extra == 'testing'
-  - pytest-mock ; extra == 'testing'
-  - urllib3<2.0 ; extra == 'testing'
-  - soundfile ; extra == 'testing'
-  - pillow ; extra == 'testing'
-  - numpy ; extra == 'testing'
-  - duckdb ; extra == 'testing'
-  - fastapi ; extra == 'testing'
-  - gradio>=5.0.0 ; extra == 'gradio'
-  - requests ; extra == 'gradio'
-  - typing-extensions>=4.8.0 ; extra == 'typing'
-  - types-pyyaml ; extra == 'typing'
-  - types-simplejson ; extra == 'typing'
-  - types-toml ; extra == 'typing'
-  - types-tqdm ; extra == 'typing'
-  - types-urllib3 ; extra == 'typing'
-  - ruff>=0.9.0 ; extra == 'quality'
-  - mypy==1.15.0 ; extra == 'quality'
-  - libcst>=1.4.0 ; extra == 'quality'
-  - ty ; extra == 'quality'
-  - authlib>=1.3.2 ; extra == 'all'
-  - fastapi ; extra == 'all'
-  - httpx ; extra == 'all'
-  - itsdangerous ; extra == 'all'
-  - jedi ; extra == 'all'
-  - jinja2 ; extra == 'all'
-  - pytest>=8.4.2 ; extra == 'all'
-  - pytest-cov ; extra == 'all'
-  - pytest-env ; extra == 'all'
-  - pytest-xdist ; extra == 'all'
-  - pytest-vcr ; extra == 'all'
-  - pytest-asyncio ; extra == 'all'
-  - pytest-rerunfailures>=16.2 ; extra == 'all'
-  - pytest-mock ; extra == 'all'
-  - urllib3<2.0 ; extra == 'all'
-  - soundfile ; extra == 'all'
-  - pillow ; extra == 'all'
-  - numpy ; extra == 'all'
-  - duckdb ; extra == 'all'
-  - fastapi ; extra == 'all'
-  - ruff>=0.9.0 ; extra == 'all'
-  - mypy==1.15.0 ; extra == 'all'
-  - libcst>=1.4.0 ; extra == 'all'
-  - ty ; extra == 'all'
-  - typing-extensions>=4.8.0 ; extra == 'all'
-  - types-pyyaml ; extra == 'all'
-  - types-simplejson ; extra == 'all'
-  - types-toml ; extra == 'all'
-  - types-tqdm ; extra == 'all'
-  - types-urllib3 ; extra == 'all'
-  - authlib>=1.3.2 ; extra == 'dev'
-  - fastapi ; extra == 'dev'
-  - httpx ; extra == 'dev'
-  - itsdangerous ; extra == 'dev'
-  - jedi ; extra == 'dev'
-  - jinja2 ; extra == 'dev'
-  - pytest>=8.4.2 ; extra == 'dev'
-  - pytest-cov ; extra == 'dev'
-  - pytest-env ; extra == 'dev'
-  - pytest-xdist ; extra == 'dev'
-  - pytest-vcr ; extra == 'dev'
-  - pytest-asyncio ; extra == 'dev'
-  - pytest-rerunfailures>=16.2 ; extra == 'dev'
-  - pytest-mock ; extra == 'dev'
-  - urllib3<2.0 ; extra == 'dev'
-  - soundfile ; extra == 'dev'
-  - pillow ; extra == 'dev'
-  - numpy ; extra == 'dev'
-  - duckdb ; extra == 'dev'
-  - fastapi ; extra == 'dev'
-  - ruff>=0.9.0 ; extra == 'dev'
-  - mypy==1.15.0 ; extra == 'dev'
-  - libcst>=1.4.0 ; extra == 'dev'
-  - ty ; extra == 'dev'
-  - typing-extensions>=4.8.0 ; extra == 'dev'
-  - types-pyyaml ; extra == 'dev'
-  - types-simplejson ; extra == 'dev'
-  - types-toml ; extra == 'dev'
-  - types-tqdm ; extra == 'dev'
-  - types-urllib3 ; extra == 'dev'
-  requires_python: '>=3.10.0'
+  - pytest ; extra == 'tests'
+  requires_python: '>=3.10'
+- pypi: https://files.pythonhosted.org/packages/51/e9/3a7820be2bb0fe53b6bc9c3be26d3d1158004e4c3ab953aa6840b955b1e9/truststore-0.10.5-py3-none-any.whl
+  name: truststore
+  version: 0.10.5
+  sha256: 9aaaedaefaf06d8b206278cf8b5012bc897f485a874503501e12d776df78951c
+  requires_python: '>=3.10'
 - pypi: https://files.pythonhosted.org/packages/56/7a/123e033aaff487c77107195fa5a2b8686795ca537935a24efae476c41f05/nvidia_nvjitlink-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl
   name: nvidia-nvjitlink
   version: 13.0.88
@@ -14927,234 +14874,13 @@ packages:
   version: 8.5.0
   sha256: 255bc9599cf7748b4b1a446ccc735421bd08a2ae529a8b88597d3de5664ee360
   requires_python: '>=3.10'
-- pypi: https://files.pythonhosted.org/packages/58/c0/8b17580cfae9d970edc1b9138a2231fb5416eb2e8e03e3c79f4355f978c2/lerobot-0.6.1-py3-none-any.whl
-  name: lerobot
-  version: 0.6.1
-  sha256: 1894516040c65f80a45bd9741f8174aae90ed5d93da0627ab4f1a85fd8d75e90
+- pypi: https://files.pythonhosted.org/packages/5c/10/512cf2d89ed1c9bd559ad6d7c44ef79f956d0ef44cb3817977244c201332/hf_xet-1.8.2-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
+  name: hf-xet
+  version: 1.8.2
+  sha256: 37ca99065226ae1795d51108603d3b7822e2f95b6e643aa10a10ab59d0704802
   requires_dist:
-  - torch>=2.7,<2.12.0
-  - torchvision>=0.22.0,<0.27.0
-  - numpy>=2.0.0,<2.3.0
-  - opencv-python-headless>=4.9.0,<4.14.0
-  - pillow>=10.0.0,<13.0.0
-  - einops>=0.8.0,<0.9.0
-  - draccus>=0.11.6,<0.12.0
-  - huggingface-hub>=1.6.0,<2.0.0
-  - requests>=2.32.0,<3.0.0
-  - gymnasium>=1.1.1,<2.0.0
-  - safetensors>=0.4.3,<1.0.0
-  - packaging>=24.2,<26.0
-  - termcolor>=2.4.0,<4.0.0
-  - tqdm>=4.66.0,<5.0.0
-  - cmake>=3.29.0.1,<4.2.0
-  - setuptools>=71.0.0,<82.0.0
-  - datasets>=4.8.0,<5.0.0 ; extra == 'dataset'
-  - pandas>=2.0.0,<3.0.0 ; extra == 'dataset'
-  - pyarrow>=21.0.0,<30.0.0 ; extra == 'dataset'
-  - lerobot[av-dep] ; extra == 'dataset'
-  - torchcodec>=0.3.0,<0.12.0 ; (platform_machine == 'AMD64' and sys_platform == 'linux' and extra == 'dataset') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'dataset') or (platform_machine == 'arm64' and sys_platform == 'darwin' and extra == 'dataset')
-  - torchcodec>=0.7.0,<0.12.0 ; sys_platform == 'win32' and extra == 'dataset'
-  - torchcodec>=0.11.0,<0.12.0 ; (platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'dataset') or (platform_machine == 'arm64' and sys_platform == 'linux' and extra == 'dataset')
-  - jsonlines>=4.0.0,<5.0.0 ; extra == 'dataset'
-  - lerobot[dataset] ; extra == 'training'
-  - wandb>=0.24.0,<0.28.0 ; extra == 'training'
-  - lerobot[accelerate-dep] ; extra == 'training'
-  - lerobot[pynput-dep] ; extra == 'hardware'
-  - lerobot[pyserial-dep] ; extra == 'hardware'
-  - lerobot[deepdiff-dep] ; extra == 'hardware'
-  - rerun-sdk>=0.24.0,<0.34.0 ; extra == 'viz'
-  - foxglove-sdk>=0.25.1,<0.26.0 ; extra == 'viz'
-  - lerobot[dataset] ; extra == 'core-scripts'
-  - lerobot[hardware] ; extra == 'core-scripts'
-  - lerobot[viz] ; extra == 'core-scripts'
-  - lerobot[av-dep] ; extra == 'evaluation'
-  - lerobot[dataset] ; extra == 'dataset-viz'
-  - lerobot[viz] ; extra == 'dataset-viz'
-  - av>=15.0.0,<16.0.0 ; extra == 'av-dep'
-  - pygame>=2.5.1,<2.7.0 ; extra == 'pygame-dep'
-  - placo>=0.9.6,<0.9.16 ; extra == 'placo-dep'
-  - cmeel-urdfdom>=4,<5 ; extra == 'placo-dep'
-  - cmeel-tinyxml2<11 ; extra == 'placo-dep'
-  - transformers>=5.4.0,<5.6.0 ; extra == 'transformers-dep'
-  - grpcio>=1.73.1,<2.0.0 ; extra == 'grpcio-dep'
-  - protobuf>=6.31.1,<8.0.0 ; extra == 'grpcio-dep'
-  - accelerate>=1.14.0,<2.0.0 ; extra == 'accelerate-dep'
-  - python-can>=4.2.0,<5.0.0 ; extra == 'can-dep'
-  - peft>=0.18.0,<1.0.0 ; extra == 'peft-dep'
-  - scipy>=1.14.0,<2.0.0 ; extra == 'scipy-dep'
-  - diffusers>=0.38.0,<0.40.0 ; extra == 'diffusers-dep'
-  - qwen-vl-utils>=0.0.11,<0.1.0 ; extra == 'qwen-vl-utils-dep'
-  - matplotlib>=3.10.3,<4.0.0 ; extra == 'matplotlib-dep'
-  - contourpy>=1.3.0,<2.0.0 ; extra == 'matplotlib-dep'
-  - pyserial>=3.5,<4.0 ; extra == 'pyserial-dep'
-  - deepdiff>=7.0.1,<9.0.0 ; extra == 'deepdiff-dep'
-  - pynput>=1.7.8,<1.9.0 ; extra == 'pynput-dep'
-  - pyzmq>=26.2.1,<28.0.0 ; extra == 'pyzmq-dep'
-  - motorbridge>=0.3.2,<0.4.0 ; extra == 'motorbridge-dep'
-  - motorbridge-smart-servo>=0.0.4,<0.1.0 ; extra == 'motorbridge-smart-servo-dep'
-  - timm>=1.0.0,<1.1.0 ; extra == 'timm-dep'
-  - feetech-servo-sdk>=1.0.0,<2.0.0 ; extra == 'feetech'
-  - lerobot[pyserial-dep] ; extra == 'feetech'
-  - lerobot[deepdiff-dep] ; extra == 'feetech'
-  - dynamixel-sdk>=3.7.31,<3.9.0 ; extra == 'dynamixel'
-  - lerobot[pyserial-dep] ; extra == 'dynamixel'
-  - lerobot[deepdiff-dep] ; extra == 'dynamixel'
-  - lerobot[can-dep] ; extra == 'damiao'
-  - lerobot[can-dep] ; extra == 'robstride'
-  - lerobot[damiao] ; extra == 'openarms'
-  - lerobot[pygame-dep] ; extra == 'gamepad'
-  - hidapi>=0.14.0,<0.15.0 ; extra == 'gamepad'
-  - lerobot[feetech] ; extra == 'hopejr'
-  - lerobot[pygame-dep] ; extra == 'hopejr'
-  - lerobot[feetech] ; extra == 'lekiwi'
-  - lerobot[pyzmq-dep] ; extra == 'lekiwi'
-  - lerobot[pyzmq-dep] ; extra == 'unitree-g1'
-  - lerobot[pyserial-dep] ; extra == 'unitree-g1'
-  - onnxruntime>=1.16.0,<2.0.0 ; extra == 'unitree-g1'
-  - onnx>=1.16.0,<2.0.0 ; extra == 'unitree-g1'
-  - meshcat>=0.3.0,<0.4.0 ; extra == 'unitree-g1'
-  - lerobot[matplotlib-dep] ; extra == 'unitree-g1'
-  - lerobot[pygame-dep] ; extra == 'unitree-g1'
-  - reachy2-sdk>=1.0.15,<1.1.0 ; extra == 'reachy2'
-  - grpcio<=1.73.1 ; extra == 'reachy2'
-  - protobuf<=6.32.0 ; extra == 'reachy2'
-  - lerobot[motorbridge-dep] ; extra == 'rebot'
-  - lerobot[motorbridge-smart-servo-dep] ; extra == 'rebot'
-  - lerobot[placo-dep] ; extra == 'kinematics'
-  - pyrealsense2>=2.55.1.6486,<2.57.0 ; sys_platform != 'darwin' and extra == 'intelrealsense'
-  - pyrealsense2-macosx>=2.54,<2.57.0 ; sys_platform == 'darwin' and extra == 'intelrealsense'
-  - hebi-py>=2.8.0,<2.12.0 ; extra == 'phone'
-  - teleop>=0.1.0,<0.2.0 ; extra == 'phone'
-  - fastapi<1.0 ; extra == 'phone'
-  - lerobot[scipy-dep] ; extra == 'phone'
-  - lerobot[diffusers-dep] ; extra == 'diffusion'
-  - lerobot[transformers-dep] ; extra == 'wallx'
-  - lerobot[peft-dep] ; extra == 'wallx'
-  - lerobot[scipy-dep] ; extra == 'wallx'
-  - torchdiffeq>=0.2.4,<0.3.0 ; extra == 'wallx'
-  - lerobot[qwen-vl-utils-dep] ; extra == 'wallx'
-  - lerobot[transformers-dep] ; extra == 'pi'
-  - lerobot[scipy-dep] ; extra == 'pi'
-  - lerobot[transformers-dep] ; extra == 'molmoact2'
-  - lerobot[peft-dep] ; extra == 'molmoact2'
-  - lerobot[scipy-dep] ; extra == 'molmoact2'
-  - lerobot[transformers-dep] ; extra == 'smolvla'
-  - num2words>=0.5.14,<0.6.0 ; extra == 'smolvla'
-  - lerobot[accelerate-dep] ; extra == 'smolvla'
-  - lerobot[transformers-dep] ; extra == 'multi-task-dit'
-  - lerobot[diffusers-dep] ; extra == 'multi-task-dit'
-  - lerobot[transformers-dep] ; extra == 'groot'
-  - lerobot[peft-dep] ; extra == 'groot'
-  - lerobot[diffusers-dep] ; extra == 'groot'
-  - lerobot[dataset] ; extra == 'groot'
-  - dm-tree>=0.1.8,<1.0.0 ; extra == 'groot'
-  - lerobot[timm-dep] ; extra == 'groot'
-  - decord>=0.6.0,<1.0.0 ; (platform_machine == 'AMD64' and extra == 'groot') or (platform_machine == 'x86_64' and extra == 'groot')
-  - lerobot[transformers-dep] ; extra == 'sarm'
-  - pydantic>=2.0.0,<3.0.0 ; extra == 'sarm'
-  - faker>=33.0.0,<35.0.0 ; extra == 'sarm'
-  - lerobot[matplotlib-dep] ; extra == 'sarm'
-  - lerobot[qwen-vl-utils-dep] ; extra == 'sarm'
-  - lerobot[transformers-dep] ; extra == 'robometer'
-  - lerobot[qwen-vl-utils-dep] ; extra == 'robometer'
-  - lerobot[peft-dep] ; extra == 'robometer'
-  - lerobot[transformers-dep] ; extra == 'topreward'
-  - lerobot[transformers-dep] ; extra == 'xvla'
-  - lerobot[transformers-dep] ; extra == 'eo1'
-  - lerobot[qwen-vl-utils-dep] ; extra == 'eo1'
-  - lerobot[transformers-dep] ; extra == 'fastwam'
-  - lerobot[diffusers-dep] ; extra == 'fastwam'
-  - lerobot[transformers-dep] ; extra == 'evo1'
-  - lerobot[transformers-dep] ; extra == 'hilserl'
-  - lerobot[dataset] ; extra == 'hilserl'
-  - gym-hil>=0.1.14,<0.2.0 ; extra == 'hilserl'
-  - lerobot[grpcio-dep] ; extra == 'hilserl'
-  - lerobot[placo-dep] ; extra == 'hilserl'
-  - lerobot[transformers-dep] ; extra == 'vla-jepa'
-  - lerobot[diffusers-dep] ; extra == 'vla-jepa'
-  - lerobot[qwen-vl-utils-dep] ; extra == 'vla-jepa'
-  - lerobot[transformers-dep] ; extra == 'lingbot-va'
-  - lerobot[diffusers-dep] ; extra == 'lingbot-va'
-  - lerobot[accelerate-dep] ; extra == 'lingbot-va'
-  - lerobot[grpcio-dep] ; extra == 'async'
-  - lerobot[matplotlib-dep] ; extra == 'async'
-  - lerobot[transformers-dep] ; extra == 'peft'
-  - lerobot[peft-dep] ; extra == 'peft'
-  - lerobot[dataset] ; extra == 'annotations'
-  - lerobot[transformers-dep] ; extra == 'annotations'
-  - openai>=1.40,<2.0 ; extra == 'annotations'
-  - pre-commit>=3.7.0,<5.0.0 ; extra == 'dev'
-  - debugpy>=1.8.1,<1.9.0 ; extra == 'dev'
-  - lerobot[grpcio-dep] ; extra == 'dev'
-  - grpcio-tools>=1.73.1,<2.0.0 ; extra == 'dev'
-  - mypy>=1.19.1 ; extra == 'dev'
-  - ruff>=0.14.1 ; extra == 'dev'
-  - lerobot[notebook] ; extra == 'dev'
-  - jupyter>=1.0.0,<2.0.0 ; extra == 'notebook'
-  - ipykernel>=6.0.0,<7.0.0 ; extra == 'notebook'
-  - pytest>=8.1.0,<10.0.0 ; extra == 'test'
-  - pytest-timeout>=2.4.0,<3.0.0 ; extra == 'test'
-  - pytest-cov>=5.0.0,<8.0.0 ; extra == 'test'
-  - mock-serial>=0.0.1,<0.1.0 ; sys_platform != 'win32' and extra == 'test'
-  - scikit-image>=0.23.2,<0.26.0 ; extra == 'video-benchmark'
-  - pandas>=2.2.2,<2.4.0 ; extra == 'video-benchmark'
-  - lerobot[dataset] ; extra == 'aloha'
-  - gym-aloha>=0.1.4,<0.2.0 ; extra == 'aloha'
-  - lerobot[scipy-dep] ; extra == 'aloha'
-  - lerobot[dataset] ; extra == 'pusht'
-  - gym-pusht>=0.1.5,<0.2.0 ; extra == 'pusht'
-  - pymunk>=6.6.0,<7.0.0 ; extra == 'pusht'
-  - lerobot[dataset] ; extra == 'libero'
-  - lerobot[transformers-dep] ; extra == 'libero'
-  - hf-libero>=0.1.4,<0.2.0 ; sys_platform == 'linux' and extra == 'libero'
-  - lerobot[scipy-dep] ; extra == 'libero'
-  - lerobot[dataset] ; extra == 'metaworld'
-  - metaworld==3.0.0 ; extra == 'metaworld'
-  - lerobot[scipy-dep] ; extra == 'metaworld'
-  - lerobot[dataset] ; extra == 'all'
-  - lerobot[training] ; extra == 'all'
-  - lerobot[hardware] ; extra == 'all'
-  - lerobot[viz] ; extra == 'all'
-  - scipy>=1.14.0,<2.0.0 ; extra == 'all'
-  - lerobot[dynamixel] ; extra == 'all'
-  - lerobot[feetech] ; extra == 'all'
-  - lerobot[damiao] ; extra == 'all'
-  - lerobot[robstride] ; extra == 'all'
-  - lerobot[gamepad] ; extra == 'all'
-  - lerobot[hopejr] ; extra == 'all'
-  - lerobot[lekiwi] ; extra == 'all'
-  - lerobot[openarms] ; extra == 'all'
-  - lerobot[reachy2] ; extra == 'all'
-  - lerobot[rebot] ; extra == 'all'
-  - lerobot[kinematics] ; extra == 'all'
-  - lerobot[intelrealsense] ; extra == 'all'
-  - lerobot[diffusion] ; extra == 'all'
-  - lerobot[multi-task-dit] ; extra == 'all'
-  - lerobot[wallx] ; extra == 'all'
-  - lerobot[pi] ; extra == 'all'
-  - lerobot[molmoact2] ; extra == 'all'
-  - lerobot[smolvla] ; extra == 'all'
-  - lerobot[fastwam] ; extra == 'all'
-  - lerobot[groot] ; extra == 'all'
-  - lerobot[xvla] ; extra == 'all'
-  - lerobot[evo1] ; extra == 'all'
-  - lerobot[hilserl] ; extra == 'all'
-  - lerobot[vla-jepa] ; extra == 'all'
-  - lerobot[lingbot-va] ; extra == 'all'
-  - lerobot[async] ; extra == 'all'
-  - lerobot[dev] ; extra == 'all'
-  - lerobot[test] ; extra == 'all'
-  - lerobot[video-benchmark] ; extra == 'all'
-  - lerobot[aloha] ; extra == 'all'
-  - lerobot[pusht] ; extra == 'all'
-  - lerobot[phone] ; extra == 'all'
-  - lerobot[libero] ; sys_platform == 'linux' and extra == 'all'
-  - lerobot[metaworld] ; extra == 'all'
-  - lerobot[sarm] ; extra == 'all'
-  - lerobot[robometer] ; extra == 'all'
-  - lerobot[topreward] ; extra == 'all'
-  - lerobot[peft] ; extra == 'all'
-  requires_python: '>=3.12'
+  - pytest ; extra == 'tests'
+  requires_python: '>=3.8'
 - pypi: https://files.pythonhosted.org/packages/5f/67/cba3777620cdacb99102da4042883709c41c709f4b6323c10781a9c3aa34/nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_x86_64.whl
   name: nvidia-cusolver
   version: 12.0.4.66
@@ -15164,12 +14890,6 @@ packages:
   - nvidia-nvjitlink
   - nvidia-cusparse
   requires_python: '>=3'
-- pypi: https://files.pythonhosted.org/packages/5f/8e/c53d6f9a8bf3a86a635b58eeb675723f1b040f1665a0681467756c8989aa/feetech-servo-sdk-1.0.0.tar.gz
-  name: feetech-servo-sdk
-  version: 1.0.0
-  sha256: d4d3832e4b1b22a8222133a414db9f868224c2fb639426a1b11d96ddfe84e69c
-  requires_dist:
-  - pyserial
 - pypi: https://files.pythonhosted.org/packages/65/f3/107a22063bf27bdccf2024833d3445f4eea42b2e598abfbd46f6a63b6cb0/typing_inspect-0.9.0-py3-none-any.whl
   name: typing-inspect
   version: 0.9.0
@@ -15178,13 +14898,6 @@ packages:
   - mypy-extensions>=0.3.0
   - typing-extensions>=3.7.4
   - typing>=3.7.4 ; python_full_version < '3.5'
-- pypi: https://files.pythonhosted.org/packages/67/4e/a28359bf1c1ecf11eba22123168c138698f7cb576ac678f5a2e16cd5da08/hf_xet-1.6.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl
-  name: hf-xet
-  version: 1.6.0
-  sha256: d62671bb130879cef0ee4c9ebe47a14af6c66ec53e6d84dc15936e5ffdfac82f
-  requires_dist:
-  - pytest ; extra == 'tests'
-  requires_python: '>=3.8'
 - pypi: https://files.pythonhosted.org/packages/6f/89/bb5108dc6c3651dca963f2b0a3ba19bbcb370c94e1b6d3e0e844a58e6dca/charset_normalizer-3.5.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl
   name: charset-normalizer
   version: 3.5.1
@@ -15199,18 +14912,6 @@ packages:
   name: farama-notifications
   version: 0.0.6
   sha256: f84839188efa1ce5bb361c2a84881b2dc2c0d0d7fb661ff00421820170930935
-- pypi: https://files.pythonhosted.org/packages/7e/f5/f66802a942d491edb555dd61e3a9961140fd64c90bce1eafd741609d334d/httpcore-1.0.9-py3-none-any.whl
-  name: httpcore
-  version: 1.0.9
-  sha256: 2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55
-  requires_dist:
-  - certifi
-  - h11>=0.16
-  - anyio>=4.0,<5.0 ; extra == 'asyncio'
-  - h2>=3,<5 ; extra == 'http2'
-  - socksio==1.* ; extra == 'socks'
-  - trio>=0.22.0,<1.0 ; extra == 'trio'
-  requires_python: '>=3.8'
 - pypi: https://files.pythonhosted.org/packages/7f/3e/5db95bcf282c52709639744ca2a8b149baccf648e39c8cc87553df9eae0c/urllib3-2.7.0-py3-none-any.whl
   name: urllib3
   version: 2.7.0
@@ -15366,6 +15067,272 @@ packages:
   - pandas ; extra == 'tutorials'
   - tabulate ; extra == 'tutorials'
   requires_python: '>=3.10,<3.15'
+- pypi: https://files.pythonhosted.org/packages/ab/da/a8ec453bf1b71f613676455ec1d405897303466a5ae514341f58a50da6cc/lerobot-0.7.1-py3-none-any.whl
+  name: lerobot
+  version: 0.7.1
+  sha256: 5ec1db641efd4bb7e10e8aac64ce40ff16bb0c42e0322c82c68a9b116823f550
+  requires_dist:
+  - torch>=2.7,<2.16.0
+  - torchvision>=0.22.0,<0.30.0
+  - numpy>=2.0.0,<2.6.0
+  - opencv-python-headless>=4.10.0.84,<4.15.0
+  - pillow>=10.0.0,<14.0.0
+  - einops>=0.8.0,<0.9.0
+  - draccus>=0.11.6,<0.12.0
+  - huggingface-hub>=1.31.0,<3.0.0
+  - filelock>=4.2.1,<5.0.0
+  - fsspec>=2023.5.0,<2027.0.0
+  - requests>=2.32.5,<3.0.0
+  - gymnasium>=1.1.1,<2.0.0
+  - safetensors>=0.4.3,<1.0.0
+  - packaging>=24.2,<27.0
+  - termcolor>=2.4.0,<4.0.0
+  - tqdm>=4.66.0,<5.0.0
+  - cmake>=3.29.0.1,<4.6.0
+  - setuptools>=71.0.0,<85.0.0
+  - lerobot[dataset] ; extra == 'lancedb'
+  - lancedb>=0.37.1,<1.0.0 ; extra == 'lancedb'
+  - lerobot[lancedb] ; extra == 'lancedb-convert'
+  - lerobot-lancedb>=0.3.1,<0.4.0 ; extra == 'lancedb-convert'
+  - datasets>=4.8.0,<6.0.0 ; extra == 'dataset'
+  - pandas>=2.2.3,<3.2.0 ; extra == 'dataset'
+  - pyarrow>=21.0.0,<30.0.0 ; extra == 'dataset'
+  - lerobot[av-dep] ; extra == 'dataset'
+  - torchcodec>=0.3.0,<0.18.0 ; (platform_machine == 'AMD64' and sys_platform == 'linux' and extra == 'dataset') or (platform_machine == 'x86_64' and sys_platform == 'linux' and extra == 'dataset') or (platform_machine == 'arm64' and sys_platform == 'darwin' and extra == 'dataset')
+  - torchcodec>=0.7.0,<0.18.0 ; sys_platform == 'win32' and extra == 'dataset'
+  - torchcodec>=0.11.0,<0.18.0 ; (platform_machine == 'aarch64' and sys_platform == 'linux' and extra == 'dataset') or (platform_machine == 'arm64' and sys_platform == 'linux' and extra == 'dataset')
+  - jsonlines>=4.0.0,<5.0.0 ; extra == 'dataset'
+  - lerobot[dataset] ; extra == 'training'
+  - trackio[gpu]>=0.44.0,<1.0.0 ; sys_platform != 'darwin' and extra == 'training'
+  - trackio[apple-gpu]>=0.44.0,<1.0.0 ; sys_platform == 'darwin' and extra == 'training'
+  - lerobot[accelerate-dep] ; extra == 'training'
+  - lerobot[pynput-dep] ; extra == 'hardware'
+  - lerobot[pyserial-dep] ; extra == 'hardware'
+  - lerobot[deepdiff-dep] ; extra == 'hardware'
+  - rerun-sdk>=0.38.1,<0.46.0 ; extra == 'viz'
+  - foxglove-sdk>=0.25.1,<0.33.0 ; extra == 'viz'
+  - lerobot[dataset] ; extra == 'core-scripts'
+  - lerobot[hardware] ; extra == 'core-scripts'
+  - lerobot[viz] ; extra == 'core-scripts'
+  - lerobot[av-dep] ; extra == 'evaluation'
+  - lerobot[dataset] ; extra == 'dataset-viz'
+  - lerobot[viz] ; extra == 'dataset-viz'
+  - av>=15.0.0,<16.0.0 ; extra == 'av-dep'
+  - pygame-ce>=2.5.8,<2.6.0 ; extra == 'pygame-dep'
+  - placo>=0.9.6,<0.9.16 ; extra == 'placo-dep'
+  - cmeel-urdfdom>=4,<5 ; extra == 'placo-dep'
+  - cmeel-tinyxml2<11 ; extra == 'placo-dep'
+  - transformers>=5.22.0,<5.23.0 ; extra == 'transformers-dep'
+  - sentencepiece>=0.2.0,<0.3.0 ; extra == 'sentencepiece-dep'
+  - grpcio>=1.73.1,<2.0.0 ; extra == 'grpcio-dep'
+  - protobuf>=6.31.1,<8.0.0 ; extra == 'grpcio-dep'
+  - accelerate>=1.14.0,<2.0.0 ; extra == 'accelerate-dep'
+  - python-can>=4.2.0,<5.0.0 ; extra == 'can-dep'
+  - peft>=0.18.0,<1.0.0 ; extra == 'peft-dep'
+  - scipy>=1.14.0,<2.0.0 ; extra == 'scipy-dep'
+  - diffusers>=0.38.0,<0.40.0 ; extra == 'diffusers-dep'
+  - qwen-vl-utils>=0.0.11,<0.1.0 ; extra == 'qwen-vl-utils-dep'
+  - matplotlib>=3.10.3,<4.0.0 ; extra == 'matplotlib-dep'
+  - contourpy>=1.3.0,<2.0.0 ; extra == 'matplotlib-dep'
+  - pyserial>=3.5,<4.0 ; extra == 'pyserial-dep'
+  - rustypot>=1.13.1,<2.0.0 ; extra == 'rustypot-dep'
+  - deepdiff>=7.0.1,<10.0.0 ; extra == 'deepdiff-dep'
+  - pynput>=1.7.8,<1.9.0 ; extra == 'pynput-dep'
+  - pyzmq>=26.2.1,<28.0.0 ; extra == 'pyzmq-dep'
+  - motorbridge>=0.6,<0.7 ; extra == 'motorbridge-dep'
+  - motorbridge-smart-servo>=0.0.4,<0.1.0 ; extra == 'motorbridge-smart-servo-dep'
+  - timm>=1.0.0,<1.1.0 ; extra == 'timm-dep'
+  - lerobot[rustypot-dep] ; extra == 'serial-motors'
+  - lerobot[pyserial-dep] ; extra == 'serial-motors'
+  - lerobot[serial-motors] ; extra == 'feetech'
+  - lerobot[serial-motors] ; extra == 'dynamixel'
+  - lerobot[can-dep] ; extra == 'damiao'
+  - lerobot[can-dep] ; extra == 'robstride'
+  - lerobot[damiao] ; extra == 'openarms'
+  - lerobot[pygame-dep] ; extra == 'gamepad'
+  - hidapi>=0.14.0,<0.15.0 ; extra == 'gamepad'
+  - lerobot[feetech] ; extra == 'hopejr'
+  - lerobot[pygame-dep] ; extra == 'hopejr'
+  - lerobot[feetech] ; extra == 'lekiwi'
+  - lerobot[pyzmq-dep] ; extra == 'lekiwi'
+  - lerobot[pyzmq-dep] ; extra == 'unitree-g1'
+  - lerobot[pyserial-dep] ; extra == 'unitree-g1'
+  - onnxruntime>=1.16.0,<2.0.0 ; extra == 'unitree-g1'
+  - onnx>=1.16.0,<2.0.0 ; extra == 'unitree-g1'
+  - meshcat>=0.3.0,<0.4.0 ; extra == 'unitree-g1'
+  - lerobot[matplotlib-dep] ; extra == 'unitree-g1'
+  - lerobot[pygame-dep] ; extra == 'unitree-g1'
+  - lerobot[motorbridge-dep] ; extra == 'rebot'
+  - lerobot[motorbridge-smart-servo-dep] ; extra == 'rebot'
+  - lerobot[motorbridge-dep] ; extra == 'yam'
+  - lerobot[placo-dep] ; extra == 'yam'
+  - lerobot[placo-dep] ; extra == 'kinematics'
+  - pyrealsense2>=2.55.1.6486,<2.57.0 ; sys_platform != 'darwin' and extra == 'intelrealsense'
+  - pyrealsense2-macosx>=2.54,<2.57.0 ; sys_platform == 'darwin' and extra == 'intelrealsense'
+  - hebi-py>=2.8.0,<2.12.0 ; extra == 'phone'
+  - teleop>=0.1.0,<0.2.0 ; extra == 'phone'
+  - fastapi<1.0 ; extra == 'phone'
+  - lerobot[scipy-dep] ; extra == 'phone'
+  - lerobot[diffusers-dep] ; extra == 'diffusion'
+  - lerobot[transformers-dep] ; extra == 'wallx'
+  - lerobot[peft-dep] ; extra == 'wallx'
+  - lerobot[scipy-dep] ; extra == 'wallx'
+  - lerobot[qwen-vl-utils-dep] ; extra == 'wallx'
+  - lerobot[transformers-dep] ; extra == 'pi'
+  - lerobot[scipy-dep] ; extra == 'pi'
+  - lerobot[sentencepiece-dep] ; extra == 'pi'
+  - lerobot[transformers-dep] ; extra == 'dm05'
+  - lerobot[transformers-dep] ; extra == 'molmoact2'
+  - lerobot[peft-dep] ; extra == 'molmoact2'
+  - lerobot[scipy-dep] ; extra == 'molmoact2'
+  - lerobot[transformers-dep] ; extra == 'smolvla'
+  - num2words>=0.5.14,<0.6.0 ; extra == 'smolvla'
+  - lerobot[accelerate-dep] ; extra == 'smolvla'
+  - lerobot[transformers-dep] ; extra == 'multi-task-dit'
+  - lerobot[diffusers-dep] ; extra == 'multi-task-dit'
+  - lerobot[transformers-dep] ; extra == 'groot'
+  - lerobot[peft-dep] ; extra == 'groot'
+  - lerobot[diffusers-dep] ; extra == 'groot'
+  - lerobot[dataset] ; extra == 'groot'
+  - dm-tree>=0.1.8,<1.0.0 ; extra == 'groot'
+  - lerobot[timm-dep] ; extra == 'groot'
+  - decord>=0.6.0,<1.0.0 ; (platform_machine == 'AMD64' and extra == 'groot') or (platform_machine == 'x86_64' and extra == 'groot')
+  - lerobot[transformers-dep] ; extra == 'sarm'
+  - pydantic>=2.0.0,<3.0.0 ; extra == 'sarm'
+  - faker>=33.0.0,<41.0.0 ; extra == 'sarm'
+  - lerobot[matplotlib-dep] ; extra == 'sarm'
+  - lerobot[qwen-vl-utils-dep] ; extra == 'sarm'
+  - lerobot[transformers-dep] ; extra == 'robometer'
+  - lerobot[qwen-vl-utils-dep] ; extra == 'robometer'
+  - lerobot[peft-dep] ; extra == 'robometer'
+  - lerobot[transformers-dep] ; extra == 'topreward'
+  - lerobot[transformers-dep] ; extra == 'xvla'
+  - lerobot[transformers-dep] ; extra == 'eo1'
+  - lerobot[qwen-vl-utils-dep] ; extra == 'eo1'
+  - lerobot[transformers-dep] ; extra == 'longwam'
+  - lerobot[diffusers-dep] ; extra == 'longwam'
+  - lerobot[sentencepiece-dep] ; extra == 'longwam'
+  - lerobot[transformers-dep] ; extra == 'fastwam'
+  - lerobot[diffusers-dep] ; extra == 'fastwam'
+  - lerobot[transformers-dep] ; extra == 'flux3'
+  - lerobot[transformers-dep] ; extra == 'evo1'
+  - lerobot[pi] ; extra == 'fineart-vla'
+  - lerobot[fineart-vla] ; extra == 'fineart-vla-kernels'
+  - liger-kernel>=0.8.0,<0.9.0 ; sys_platform == 'linux' and extra == 'fineart-vla-kernels'
+  - kernels>=0.14.1,<0.15.0 ; extra == 'fineart-vla-kernels'
+  - lerobot[transformers-dep] ; extra == 'hilserl'
+  - lerobot[dataset] ; extra == 'hilserl'
+  - gym-hil>=0.1.14,<0.2.0 ; extra == 'hilserl'
+  - lerobot[pygame-dep] ; extra == 'hilserl'
+  - lerobot[grpcio-dep] ; extra == 'hilserl'
+  - lerobot[placo-dep] ; extra == 'hilserl'
+  - lerobot[transformers-dep] ; extra == 'vla-jepa'
+  - lerobot[diffusers-dep] ; extra == 'vla-jepa'
+  - lerobot[qwen-vl-utils-dep] ; extra == 'vla-jepa'
+  - lerobot[transformers-dep] ; extra == 'lingbot-va'
+  - lerobot[diffusers-dep] ; extra == 'lingbot-va'
+  - lerobot[accelerate-dep] ; extra == 'lingbot-va'
+  - lerobot[transformers-dep] ; extra == 'lingbot-vla-v2'
+  - lerobot[scipy-dep] ; extra == 'lingbot-vla-v2'
+  - lerobot[transformers-dep] ; extra == 'wall-oss-05'
+  - lerobot[transformers-dep] ; extra == 'g05'
+  - lerobot[transformers-dep] ; extra == 'nat-vla'
+  - lerobot[transformers-dep] ; extra == 'lawam'
+  - lerobot[diffusers-dep] ; extra == 'lawam'
+  - lerobot[transformers-dep] ; extra == 'cosmos3'
+  - lerobot[diffusers-dep] ; extra == 'cosmos3'
+  - lerobot[transformers-dep] ; extra == 'praxis'
+  - eclipse-zenoh>=1.9.0,<1.11.0 ; extra == 'remote'
+  - msgpack>=1.1.0,<2.0.0 ; extra == 'remote'
+  - lerobot[transformers-dep] ; extra == 'peft'
+  - lerobot[peft-dep] ; extra == 'peft'
+  - lerobot[dataset] ; extra == 'annotations'
+  - lerobot[transformers-dep] ; extra == 'annotations'
+  - openai>=1.40,<4.0 ; extra == 'annotations'
+  - pre-commit>=3.7.0,<5.0.0 ; extra == 'dev'
+  - debugpy>=1.8.1,<1.9.0 ; extra == 'dev'
+  - lerobot[grpcio-dep] ; extra == 'dev'
+  - grpcio-tools>=1.73.1,<2.0.0 ; extra == 'dev'
+  - mypy>=2.0.0,<3.0.0 ; extra == 'dev'
+  - ruff>=0.14.1 ; extra == 'dev'
+  - lerobot[notebook] ; extra == 'dev'
+  - jupyter>=1.0.0,<2.0.0 ; extra == 'notebook'
+  - ipykernel>=6.0.0,<8.0.0 ; extra == 'notebook'
+  - pytest>=8.1.0,<10.0.0 ; extra == 'test'
+  - pytest-timeout>=2.4.0,<3.0.0 ; extra == 'test'
+  - pytest-cov>=5.0.0,<8.0.0 ; extra == 'test'
+  - mock-serial>=0.0.1,<0.1.0 ; sys_platform != 'win32' and extra == 'test'
+  - scikit-image>=0.23.2,<0.27.0 ; extra == 'video-benchmark'
+  - pandas>=2.2.3,<3.2.0 ; extra == 'video-benchmark'
+  - lerobot[dataset] ; extra == 'aloha'
+  - gym-aloha>=0.1.5,<0.2.0 ; extra == 'aloha'
+  - lerobot[scipy-dep] ; extra == 'aloha'
+  - lerobot[dataset] ; extra == 'pusht'
+  - gym-pusht>=0.1.8,<0.2.0 ; extra == 'pusht'
+  - lerobot[pygame-dep] ; extra == 'pusht'
+  - lerobot[dataset] ; extra == 'libero'
+  - lerobot[transformers-dep] ; extra == 'libero'
+  - hf-libero>=0.1.5,<0.2.0 ; sys_platform == 'linux' and extra == 'libero'
+  - lerobot[scipy-dep] ; extra == 'libero'
+  - lerobot[dataset] ; extra == 'metaworld'
+  - metaworld==3.0.0 ; extra == 'metaworld'
+  - lerobot[scipy-dep] ; extra == 'metaworld'
+  - lerobot[dataset] ; extra == 'all'
+  - lerobot[lancedb] ; extra == 'all'
+  - lerobot[training] ; extra == 'all'
+  - lerobot[hardware] ; extra == 'all'
+  - lerobot[viz] ; extra == 'all'
+  - scipy>=1.14.0,<2.0.0 ; extra == 'all'
+  - lerobot[dynamixel] ; extra == 'all'
+  - lerobot[feetech] ; extra == 'all'
+  - lerobot[damiao] ; extra == 'all'
+  - lerobot[robstride] ; extra == 'all'
+  - lerobot[gamepad] ; extra == 'all'
+  - lerobot[hopejr] ; extra == 'all'
+  - lerobot[lekiwi] ; extra == 'all'
+  - lerobot[openarms] ; extra == 'all'
+  - lerobot[rebot] ; extra == 'all'
+  - lerobot[yam] ; extra == 'all'
+  - lerobot[kinematics] ; extra == 'all'
+  - lerobot[intelrealsense] ; extra == 'all'
+  - lerobot[diffusion] ; extra == 'all'
+  - lerobot[multi-task-dit] ; extra == 'all'
+  - lerobot[wallx] ; extra == 'all'
+  - lerobot[wall-oss-05] ; extra == 'all'
+  - lerobot[pi] ; extra == 'all'
+  - lerobot[dm05] ; extra == 'all'
+  - lerobot[fineart-vla] ; extra == 'all'
+  - lerobot[molmoact2] ; extra == 'all'
+  - lerobot[smolvla] ; extra == 'all'
+  - lerobot[fastwam] ; extra == 'all'
+  - lerobot[longwam] ; extra == 'all'
+  - lerobot[flux3] ; extra == 'all'
+  - lerobot[groot] ; extra == 'all'
+  - lerobot[xvla] ; extra == 'all'
+  - lerobot[evo1] ; extra == 'all'
+  - lerobot[hilserl] ; extra == 'all'
+  - lerobot[vla-jepa] ; extra == 'all'
+  - lerobot[lingbot-va] ; extra == 'all'
+  - lerobot[lingbot-vla-v2] ; extra == 'all'
+  - lerobot[g05] ; extra == 'all'
+  - lerobot[nat-vla] ; extra == 'all'
+  - lerobot[lawam] ; extra == 'all'
+  - lerobot[cosmos3] ; extra == 'all'
+  - lerobot[praxis] ; extra == 'all'
+  - lerobot[remote] ; extra == 'all'
+  - lerobot[dev] ; extra == 'all'
+  - lerobot[test] ; extra == 'all'
+  - lerobot[video-benchmark] ; extra == 'all'
+  - lerobot[aloha] ; extra == 'all'
+  - lerobot[pusht] ; extra == 'all'
+  - lerobot[phone] ; extra == 'all'
+  - lerobot[libero] ; sys_platform == 'linux' and extra == 'all'
+  - lerobot[metaworld] ; extra == 'all'
+  - lerobot[sarm] ; extra == 'all'
+  - lerobot[robometer] ; extra == 'all'
+  - lerobot[topreward] ; extra == 'all'
+  - lerobot[peft] ; extra == 'all'
+  requires_python: '>=3.12'
 - pypi: https://files.pythonhosted.org/packages/b0/b4/878fefaad5b2bcc6fcf8d474a25e3e3774bc5133e4b58adff4d0bca238bc/nvidia_nccl_cu13-2.28.9-py3-none-manylinux_2_18_x86_64.whl
   name: nvidia-nccl-cu13
   version: 2.28.9
@@ -15509,6 +15476,27 @@ packages:
   - dill>=0.3.7 ; extra == 'testing'
   - array-api-extra>=0.7.0 ; extra == 'testing'
   requires_python: '>=3.10'
+- pypi: https://files.pythonhosted.org/packages/ec/bc/be583006efe6a5bd50d64d3bbbea90d2bd42a5541868eda4d13359e17d18/httpx2-2.18.1-py3-none-any.whl
+  name: httpx2
+  version: 2.18.1
+  sha256: 72412b3d2491b60287ed0d261b197e3b1b884212a2054925cc486a8f3d878372
+  requires_dist:
+  - anyio>=4.10 ; sys_platform != 'emscripten'
+  - httpcore2==2.18.1 ; sys_platform != 'emscripten'
+  - httpx2-jsfetch ; python_full_version >= '3.12' and sys_platform == 'emscripten'
+  - idna>=3.18
+  - truststore>=0.10 ; sys_platform != 'emscripten'
+  - typing-extensions>=4.5.0 ; python_full_version < '3.13'
+  - brotli>=1.2.0 ; platform_python_implementation == 'CPython' and extra == 'brotli'
+  - brotlicffi>=1.2.0.2 ; platform_python_implementation != 'CPython' and extra == 'brotli'
+  - click>=8.4.2 ; extra == 'cli'
+  - pygments==2.* ; extra == 'cli'
+  - rich>=10,<16 ; extra == 'cli'
+  - h2>=3,<5 ; extra == 'http2'
+  - socksio==1.* ; extra == 'socks'
+  - wsproto>=1.2 ; extra == 'ws'
+  - backports-zstd>=1.0.0 ; python_full_version < '3.14' and extra == 'zstd'
+  requires_python: '>=3.11'
 - pypi: https://files.pythonhosted.org/packages/f5/d8/cb6ccda1a1f35a6597645818641701207b3e8e13553e75fce5d86bac74b2/torchvision-0.26.0-cp312-cp312-manylinux_2_28_x86_64.whl
   name: torchvision
   version: 0.26.0

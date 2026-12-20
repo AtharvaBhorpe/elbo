@@ -35,8 +35,10 @@ This ROS 2 Jazzy workspace provides:
 *Model render: `home` (all joints at 0 rad) and the `ready` Servo start pose.*
 
 > [!IMPORTANT]
-> Run on the real arms so far: motor calibration here, and teleoperation, recording and replay through
-> [elbo_lerobot](https://github.com/AtharvaBhorpe/elbo_lerobot).
+> Run on the real arms so far: motor calibration here (with LeRobot 0.6.1), and teleoperation, recording and
+> replay through [elbo_lerobot](https://github.com/AtharvaBhorpe/elbo_lerobot).
+> The calibrator now runs on LeRobot 0.7.1 and has been tested only against simulated motors:
+> run `pixi run calibrate ... --check` on the arm before a calibration that writes.
 > On a new build, treat the first calibration and the read-only check as validation steps.
 
 > [!WARNING]
@@ -140,9 +142,8 @@ This example sets ID 3:
 
 ```bash
 pixi run python -c "
-from lerobot.motors import Motor, MotorNormMode
-from lerobot.motors.feetech import FeetechMotorsBus
-bus = FeetechMotorsBus('/dev/ttyACM0', {'motor': Motor(3, 'sts3215', MotorNormMode.RANGE_M100_100)})
+from lerobot.motors import Motor, MotorNormMode, SerialMotorsBus
+bus = SerialMotorsBus('/dev/ttyACM0', {'motor': Motor(3, 'sts3215', MotorNormMode.RANGE_M100_100)})
 bus.setup_motor('motor')
 bus.disconnect(disable_torque=False)"
 ```
@@ -152,7 +153,7 @@ Repeat for each motor. With several motors connected, the command changes whiche
 ### Calibrate the motors
 
 LeRobot has no Elbo class.
-This workspace has its own calibration script on LeRobot's Feetech bus driver.
+This workspace has its own calibration script on LeRobot 0.7.1's serial motor bus.
 
 ```bash
 pixi run calibrate --port /dev/ttyACM0 \
@@ -162,6 +163,9 @@ pixi run calibrate --port /dev/ttyACM0 \
 
 For each motor, you move the joint by hand to its positive stop and then to its negative stop.
 The script derives the zero, direction, and limits, and writes them to EEPROM and `config/hardware`.
+
+To compare the calibration stored in the motors with `config/hardware/elbo.json` without writing anything,
+add `--check` to the same command. It exits with 0 when every motor matches.
 
 Read the [description guide](src/elbo_description/README.md#calibrate-the-physical-arm)
 for the positive directions, the zero methods, and single-joint recalibration.
